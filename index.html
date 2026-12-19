@@ -70,19 +70,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#1a0f07;color:#ff
 (function(){
   if(!window.THREE){
     const s=document.createElement("script");
-    s.src="https://cloudflare.com";
+    s.src="https://unpkg.com";
     document.head.appendChild(s);
   }
 })();
 
 const arw=document.getElementById("arw"),gl=document.getElementById("gl"),sz=document.getElementById("sz"),kb=document.getElementById("kb");
 const scE=document.getElementById("sc"),bfE=document.getElementById("bf"),tmE=document.getElementById("tm"),popE=document.getElementById("pop");
-let scene,cam,ren,quad,wheels=[],trees=[],tgs=[],shots=[];
+let scene,cam,ren,quad,wheels=new Array(),trees=new Array(),tgs=new Array(),shots=new Array();
 let run=0,sc=0,tm=60,px=0,jx=0,ky={},air=0,vy=0,boost=100,ti,af,acx=null,eng=null,popTm=null;
 
 function showPop(txt,col){
   popE.textContent=txt;popE.style.color=col;popE.style.opacity=1;
-  clearTimeout(popTm);popTm=setTimeout(()=>popE.style.opacity=0,650);
+  clearTimeout(popTm);popTm=setTimeout(()=>{popE.style.opacity=0},650);
 }
 
 function startAudio(){
@@ -122,29 +122,25 @@ function init3D(){
   ren=new THREE.WebGLRenderer({antialias:true});
   ren.setSize(r.width,r.height);
   ren.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  ren.shadowMap.enabled=true;
   gl.appendChild(ren.domElement);
 
   const hemi=new THREE.HemisphereLight(0xfef3c7,0x451a03,0.95);
   scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xfffbeb,1.25);
-  sun.position.set(12,24,-30);sun.castShadow=true;
+  sun.position.set(12,24,-30);
   scene.add(sun);
 
-  // Sun disc in sky
   const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(14,24),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));
   sunDisc.position.set(6,22,-115);scene.add(sunDisc);
 
-  // Dirt Ground & Track
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(140,220),new THREE.MeshStandardMaterial({color:0x5c2d11,roughness:0.95}));
-  ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;
+  ground.rotation.x=-Math.PI/2;ground.position.z=-70;
   scene.add(ground);
 
   const track=new THREE.Mesh(new THREE.PlaneGeometry(9.5,220),new THREE.MeshStandardMaterial({color:0x78350f,roughness:0.9}));
-  track.rotation.x=-Math.PI/2;track.position.set(0,0.02,-70);track.receiveShadow=true;
+  track.rotation.x=-Math.PI/2;track.position.set(0,0.02,-70);
   scene.add(track);
 
-  // Side Forest Trees
   const trunkMat=new THREE.MeshStandardMaterial({color:0x3f2312});
   const leafMat=new THREE.MeshStandardMaterial({color:0x365314});
   for(let i=0;i<36;i++){
@@ -157,10 +153,9 @@ function init3D(){
     scene.add(g);trees.push(g);
   }
 
-  // 3D ATV Quad + Rider
   quad=new THREE.Group();
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.48,1.95),new THREE.MeshStandardMaterial({color:0xdc2626,metalness:0.35,roughness:0.4}));
-  body.position.y=0.62;body.castShadow=true;quad.add(body);
+  body.position.y=0.62;quad.add(body);
 
   const gun=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,0.9,8),new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7}));
   gun.rotation.x=Math.PI/2;gun.position.set(0,0.92,-0.85);quad.add(gun);
@@ -173,8 +168,18 @@ function init3D(){
 
   const wGeo=new THREE.CylinderGeometry(0.36,0.36,0.28,12);wGeo.rotateZ(Math.PI/2);
   const wMat=new THREE.MeshStandardMaterial({color:0x111827,roughness:0.8});
-  [[-0.68,0.36,-0.65],[0.68,0.36,-0.65],[-0.68,0.36,0.65],[0.68,0.36,0.65]].forEach(p=>{
-    const w=new THREE.Mesh(wGeo,wMat);w.position.set(p[0],p[1],p[2]);quad.add(w);wheels.push(w);
+
+  const pts=new Array(
+    new Array(-0.68,0.36,-0.65),
+    new Array(0.68,0.36,-0.65),
+    new Array(-0.68,0.36,0.65),
+    new Array(0.68,0.36,0.65)
+  );
+  pts.forEach(p=>{
+    const w=new THREE.Mesh(wGeo,wMat);
+    w.position.set(p[0],p[1],p[2]);
+    quad.add(w);
+    wheels.push(w);
   });
   scene.add(quad);
 }
@@ -264,12 +269,12 @@ function loop(){
 }
 
 function go(){
-  if(!window.THREE){alert("Loading 3D engine—tap again in 1 second!");return}
+  if(!window.THREE){alert("Loading 3D engine — tap LAUNCH again in 1 second!");return}
   sc=0;tm=60;px=0;jx=0;air=0;vy=0;boost=100;run=1;
   document.getElementById("mn").style.display="none";document.getElementById("rs").style.display="none";document.getElementById("wr").style.display="flex";
   init3D();
-  tgs.forEach(t=>scene.remove(t));tgs=[];
-  shots.forEach(s=>scene.remove(s));shots=[];
+  tgs.forEach(t=>scene.remove(t));tgs=new Array();
+  shots.forEach(s=>scene.remove(s));shots=new Array();
   tmE.textContent="60";startAudio();clearInterval(ti);
   ti=setInterval(()=>{tmE.textContent=--tm;if(tm<=0){
     run=0;clearInterval(ti);if(eng){try{eng.stop()}catch(e){}}
