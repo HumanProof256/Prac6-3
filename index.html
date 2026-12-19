@@ -1,360 +1,78 @@
 <script>
-const $ = id => document.getElementById(id);
-const canvas = $('c');
-const gl = canvas.getContext('webgl', { antialias: true });
-
-let actx = null;
-function beep(freq, type, dur, vol = 0.15, slide = 0) {
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, actx.currentTime);
-    if (slide) o.frequency.exponentialRampToValueAtTime(slide, actx.currentTime + dur);
-    g.gain.setValueAtTime(vol, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-    o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + dur);
-  } catch (e) {}
-}
-
-const VS = `
-attribute vec3 aPos;
-attribute vec3 aNorm;
-uniform mat4 uProj, uView, uModel;
-varying vec3 vNorm, vWorldPos;
-void main() {
-  vec4 wp = uModel * vec4(aPos, 1.0);
-  vWorldPos = wp.xyz;
-  vNorm = mat3(uModel) * aNorm;
-  gl_Position = uProj * uView * wp;
-}`;
-
-const FS = `
-precision mediump float;
-varying vec3 vNorm, vWorldPos;
-uniform vec3 uColor, uEmissive, uSunDir, uFogColor;
-void main() {
-  vec3 n = normalize(vNorm);
-  float diff = max(dot(n, normalize(uSunDir)), 0.0);
-  float hemi = 0.45 + 0.35 * n.y;
-  vec3 lit = uColor * (hemi + diff * 0.85) + uEmissive;
-  float fog = clamp((length(vWorldPos) - 28.0) / 72.0, 0.0, 1.0);
-  gl_FragColor = vec4(mix(lit, uFogColor, fog), 1.0);
-}`;
-
-function sh(t, s) {
-  const o = gl.createShader(t);
-  gl.shaderSource(o, s);
-  gl.compileShader(o);
-  return o;
-}
-
-const prog = gl.createProgram();
-gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
-gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-gl.linkProgram(prog);
-gl.useProgram(prog);
-
-const loc = {
-  aPos: gl.getAttribLocation(prog, 'aPos'),
-  aNorm: gl.getAttribLocation(prog, 'aNorm'),
-  uProj: gl.getUniformLocation(prog, 'uProj'),
-  uView: gl.getUniformLocation(prog, 'uView'),
-  uModel: gl.getUniformLocation(prog, 'uModel'),
-  uColor: gl.getUniformLocation(prog, 'uColor'),
-  uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
-  uSunDir: gl.getUniformLocation(prog, 'uSunDir'),
-  uFogColor: gl.getUniformLocation(prog, 'uFogColor')
+const $=id=>document.getElementById(id),canvas=$('c'),gl=canvas.getContext('webgl',{antialias:true});
+let actx=null;
+function beep(f,t,d,v=0.15,s=0){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.setValueAtTime(f,actx.currentTime);if(s)o.frequency.exponentialRampToValueAtTime(s,actx.currentTime+d);g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+const VS=`attribute vec3 aPos,aNorm;uniform mat4 uProj,uView,uModel;varying vec3 vNorm,vWp;void main(){vec4 wp=uModel*vec4(aPos,1.0);vWp=wp.xyz;vNorm=mat3(uModel)*aNorm;gl_Position=uProj*uView*wp;}`;
+const FS=`precision mediump float;varying vec3 vNorm,vWp;uniform vec3 uColor,uEm,uSun,uFog;void main(){vec3 n=normalize(vNorm);float diff=max(dot(n,normalize(uSun)),0.0);vec3 lit=uColor*(0.45+0.35*n.y+diff*0.85)+uEm;gl_FragColor=vec4(mix(lit,uFog,clamp((length(vWp)-28.0)/72.0,0.0,1.0)),1.0);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const loc={aPos:gl.getAttribLocation(prog,'aPos'),aNorm:gl.getAttribLocation(prog,'aNorm'),uProj:gl.getUniformLocation(prog,'uProj'),uView:gl.getUniformLocation(prog,'uView'),uModel:gl.getUniformLocation(prog,'uModel'),uColor:gl.getUniformLocation(prog,'uColor'),uEm:gl.getUniformLocation(prog,'uEm'),uSun:gl.getUniformLocation(prog,'uSun'),uFog:gl.getUniformLocation(prog,'uFog')};
+function mesh(v){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);return{b,n:v.length/6}}
+function tri(a,p1,p2,p3){const ux=p2.at(0)-p1.at(0),uy=p2.at(1)-p1.at(1),uz=p2.at(2)-p1.at(2),vx=p3.at(0)-p1.at(0),vy=p3.at(1)-p1.at(1),vz=p3.at(2)-p1.at(2),nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const p of Array.of(p1,p2,p3))a.push(p.at(0),p.at(1),p.at(2),nx,ny,nz)}
+const MESH={
+box:(()=>{const v=Array.of(),c=Array.of(Array.of(-.5,-.5,.5),Array.of(.5,-.5,.5),Array.of(.5,.5,.5),Array.of(-.5,.5,.5),Array.of(-.5,-.5,-.5),Array.of(.5,-.5,-.5),Array.of(.5,.5,-.5),Array.of(-.5,.5,-.5));for(const q of Array.of(Array.of(0,1,2,3),Array.of(5,4,7,6),Array.of(4,0,3,7),Array.of(1,5,6,2),Array.of(3,2,6,7),Array.of(4,5,1,0))){tri(v,c.at(q.at(0)),c.at(q.at(1)),c.at(q.at(2)));tri(v,c.at(q.at(0)),c.at(q.at(2)),c.at(q.at(3)))}return mesh(v)})(),
+cone:(()=>{const v=Array.of(),top=Array.of(0,1,0),bot=Array.of(0,0,0);for(let i=0;i<8;i++){const a1=i*Math.PI/4,a2=(i+1)*Math.PI/4,p1=Array.of(Math.cos(a1)*.5,0,Math.sin(a1)*.5),p2=Array.of(Math.cos(a2)*.5,0,Math.sin(a2)*.5);tri(v,p2,p1,top);tri(v,p1,p2,bot)}return mesh(v)})(),
+ramp:(()=>{const v=Array.of(),fl=Array.of(-.5,0,.5),fr=Array.of(.5,0,.5),bl=Array.of(-.5,0,-.5),br=Array.of(.5,0,-.5),tl=Array.of(-.5,1,-.5),tr=Array.of(.5,1,-.5);tri(v,fl,fr,tr);tri(v,fl,tr,tl);tri(v,bl,tl,tr);tri(v,bl,tr,br);tri(v,bl,fl,tl);tri(v,fr,br,tr);return mesh(v)})()
 };
-
-function mesh(verts) {
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-  return { buf, count: verts.length / 6 };
+function persp(fov,asp,n,f){const t=1/Math.tan(fov/2),nf=1/(n-f);return Float32Array.of(t/asp,0,0,0,0,t,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0)}
+function lookAt(e,c,u){let zx=e.at(0)-c.at(0),zy=e.at(1)-c.at(1),zz=e.at(2)-c.at(2),l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;let xx=u.at(1)*zz-u.at(2)*zy,xy=u.at(2)*zx-u.at(0)*zz,xz=u.at(0)*zy-u.at(1)*zx;l=Math.hypot(xx,xy,xz);xx/=l;xy/=l;xz/=l;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;return Float32Array.of(xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e.at(0)+xy*e.at(1)+xz*e.at(2)),-(yx*e.at(0)+yy*e.at(1)+yz*e.at(2)),-(zx*e.at(0)+zy*e.at(1)+zz*e.at(2)),1)}
+function model(tx,ty,tz,sx,sy,sz,rx=0,ry=0,rz=0){const cx=Math.cos(rx),sxn=Math.sin(rx),cy=Math.cos(ry),syn=Math.sin(ry),cz=Math.cos(rz),szn=Math.sin(rz);return Float32Array.of(sx*(cy*cz),sx*(cy*szn),sx*(-syn),0,sy*(sxn*syn*cz-cx*szn),sy*(sxn*syn*szn+cx*cz),sy*(sxn*cy),0,sz*(cx*syn*cz+sxn*szn),sz*(cx*syn*szn-sxn*cz),sz*(cx*cy),0,tx,ty,tz,1)}
+const C={zero:Float32Array.of(0,0,0),up:Float32Array.of(0,1,0),sun:Float32Array.of(1,.95,.65),sunEm:Float32Array.of(.9,.75,.3),grass:Float32Array.of(.32,.24,.12),road:Float32Array.of(.56,.36,.18),rut:Float32Array.of(.42,.25,.11),trunk:Float32Array.of(.35,.2,.09),pine1:Float32Array.of(.11,.32,.14),pine2:Float32Array.of(.15,.4,.18),ramp:Float32Array.of(.85,.55,.15),rampLip:Float32Array.of(.22,.74,.97),rampEm:Float32Array.of(.1,.4,.6),target:Float32Array.of(.94,.27,.27),targetEm:Float32Array.of(.25,.04,.04),band:Float32Array.of(.98,.75,.14),orb:Float32Array.of(.22,.74,.97),orbEm:Float32Array.of(.2,.6,.8),shot:Float32Array.of(.4,.9,1),burst:Float32Array.of(.98,.8,.15),burstEm:Float32Array.of(.7,.35,.05),shadow:Float32Array.of(.12,.08,.04),body:Float32Array.of(.1,.6,.92),gun:Float32Array.of(.2,.22,.25),tire:Float32Array.of(.12,.12,.14)};
+function draw(m,mat,col,em=C.zero){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aNorm);gl.vertexAttribPointer(loc.aNorm,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(loc.uModel,false,mat);gl.uniform3fv(loc.uColor,col);gl.uniform3fv(loc.uEmissive,em);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+let state=null,raf=null,popT=null;
+function pop(txt,col='#fde047'){const el=$('pop');el.textContent=txt;el.style.color=col;el.style.opacity='1';clearTimeout(popT);popT=setTimeout(()=>el.style.opacity='0',750)}
+function resize(){const arw=$('arw'),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=arw.clientWidth*dpr;canvas.height=arw.clientHeight*dpr;gl.viewport(0,0,canvas.width,canvas.height)}
+window.addEventListener('resize',resize);
+const inp={steer:0,boost:false,keys:{}},sz=$('sz'),kb=$('kb');let joyId=null;
+function moveJoy(x,y){const r=sz.getBoundingClientRect();let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>27){dx=dx/d*27;dy=dy/d*27}kb.style.transform=`translate(${dx}px,${dy}px)`;inp.steer=dx/27;inp.boost=dy<-12}
+function endJoy(){joyId=null;kb.style.transform='translate(0,0)';inp.steer=0;inp.boost=false}
+sz.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;sz.setPointerCapture(e.pointerId);moveJoy(e.clientX,e.clientY)});
+sz.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e.clientX,e.clientY)});
+sz.addEventListener('pointerup',e=>{if(e.pointerId===joyId)endJoy()});
+sz.addEventListener('pointercancel',endJoy);
+function jump(){if(state&&state.run&&state.py<=0.02){state.vy=12.5;beep(240,'sine',0.22,0.18,520)}}
+function fire(){if(state&&state.run&&state.cd<=0){state.cd=0.16;state.shots.push({x:state.px,y:state.py+0.85,z:-2.2});beep(880,'sawtooth',0.12,0.14,190)}}
+$('jp').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+$('fb').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
+window.addEventListener('keydown',e=>{inp.keys[e.code]=true;if(e.code==='Space'||e.code==='KeyZ')jump();if(e.code==='KeyX'||e.code==='Enter')fire()});
+window.addEventListener('keyup',e=>{inp.keys[e.code]=false});
+function item(z){const r=Math.random(),x=(Math.random()-0.5)*8.4;if(r<0.55)return{t:'target',x,y:Math.random()<0.45?2.4:0.9,z,rot:Math.random()*6,ok:true};if(r<0.82)return{t:'ramp',x,y:0,z,hit:false};return{t:'orb',x,y:1.1,z,rot:0,ok:true}}
+function go(){$('mn').style.display='none';$('rs').style.display='none';$('wr').style.display='flex';resize();endJoy();const trees=Array.of(),items=Array.of();for(let i=0;i<44;i++)trees.push({x:(i%2?1:-1)*(7.2+Math.random()*14),z:-i*2.5,s:0.85+Math.random()*0.7});for(let i=0;i<16;i++)items.push(item(-18-i*7.5));state={run:true,score:0,hits:0,jumps:0,time:60,boost:100,px:0,py:0,vy:0,roll:0,pitch:0,cd:0,dist:0,trees,items,shots:Array.of(),bursts:Array.of(),last:performance.now()};$('sc').textContent='0';$('tm').textContent='60';$('bf').style.width='100%';beep(330,'triangle',0.25,0.15,660);if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function loop(now){
+  if(!state.run)return;
+  const dt=Math.min((now-state.last)/1000,0.05);state.last=now;state.time-=dt;
+  if(state.time<=0){state.run=false;$('tm').textContent='0';$('rc').innerHTML=`FINAL SCORE: <span style="color:#fde047">${state.score}</span><br>TARGETS BLASTED: ${state.hits} • AIR JUMPS: ${state.jumps}`;$('rs').style.display='flex';beep(440,'triangle',0.4,0.18,220);return}
+  $('tm').textContent=Math.ceil(state.time);
+  let st=inp.steer;if(inp.keys.ArrowLeft||inp.keys.KeyA)st=-1;if(inp.keys.ArrowRight||inp.keys.KeyD)st=1;
+  const bst=inp.boost||inp.keys.ArrowUp||inp.keys.KeyW||inp.keys.ShiftLeft;let spd=26;
+  if(bst&&state.boost>1){spd=42;state.boost=Math.max(0,state.boost-34*dt)}else state.boost=Math.min(100,state.boost+14*dt);
+  $('bf').style.width=state.boost+'%';
+  state.cd=Math.max(0,state.cd-dt);state.px=Math.max(-4.8,Math.min(4.8,state.px+st*11.5*dt));state.roll+=(-st*0.28-state.roll)*10*dt;
+  if(state.py>0||state.vy>0){state.py+=state.vy*dt;state.vy-=30*dt;state.pitch=Math.max(-0.35,Math.min(0.4,state.vy*0.03));if(state.py<=0){state.py=0;state.vy=0;state.pitch=0}}else state.pitch*=0.85;
+  state.dist+=spd*dt;
+  for(const t of state.trees){t.z+=spd*dt;if(t.z>8)t.z-=110}
+  for(let i=state.shots.length-1;i>=0;i--){const s=state.shots.at(i);s.z-=75*dt;if(s.z<-95){state.shots.splice(i,1);continue}for(const it of state.items){if(it.t==='target'&&it.ok&&Math.abs(s.x-it.x)<1.35&&Math.abs(s.y-it.y)<1.4&&Math.abs(s.z-it.z)<2.2){it.ok=false;state.shots.splice(i,1);state.score+=150;state.hits++;$('sc').textContent=state.score;pop('+150 TARGET BLAST!','#38bdf8');beep(520,'square',0.16,0.16,110);for(let k=0;k<6;k++)state.bursts.push({x:it.x,y:it.y,z:it.z,vx:(Math.random()-.5)*9,vy:Math.random()*7+2,vz:(Math.random()-.5)*9,life:0.45});break}}}
+  for(let i=state.bursts.length-1;i>=0;i--){const b=state.bursts.at(i);b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vy-=18*dt;b.life-=dt;if(b.life<=0)state.bursts.splice(i,1)}
+  for(let i=0;i<state.items.length;i++){const it=state.items.at(i);it.z+=spd*dt;if(it.rot!==undefined)it.rot+=2.6*dt;if(Math.abs(it.z+1.2)<1.35&&Math.abs(it.x-state.px)<1.45){if(it.t==='ramp'&&!it.hit&&state.py<0.8){it.hit=true;state.vy=16.5;state.score+=100;state.jumps++;$('sc').textContent=state.score;pop('+100 RAMP AIR!','#fde047');beep(280,'triangle',0.3,0.2,740)}else if(it.t==='orb'&&it.ok&&Math.abs(it.y-(state.py+0.7))<1.3){it.ok=false;state.boost=Math.min(100,state.boost+40);state.score+=75;$('sc').textContent=state.score;pop('+BOOST & +75!','#38bdf8');beep(660,'sine',0.2,0.16,990)}else if(it.t==='target'&&it.ok&&Math.abs(it.y-(state.py+0.7))<1.25){it.ok=false;state.boost=Math.max(0,state.boost-25);pop('CRASH! SHOOT CRATES!','#f87171');beep(130,'sawtooth',0.25,0.2,55)}}if(it.z>8)state.items.splice(i,1,item(-112))}
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(0.95,0.62,0.24,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(loc.uProj,false,persp(62*Math.PI/180,canvas.width/Math.max(1,canvas.height),0.2,120));
+  gl.uniformMatrix4fv(loc.uView,false,lookAt(Float32Array.of(state.px*0.55,3.3+state.py*0.45,4.8),Float32Array.of(state.px*0.75,1.1+state.py*0.35,-14),C.up));
+  gl.uniform3f(loc.uSun,0.35,0.45,-0.82);gl.uniform3f(loc.uFog,0.95,0.62,0.24);
+  draw(MESH.box,model(6,15,-88,12,12,1,0,0,0.4),C.sun,C.sunEm);
+  draw(MESH.box,model(0,-0.5,-45,90,1,120),C.grass);
+  draw(MESH.box,model(0,-0.46,-45,11.5,1,120),C.road);
+  const off=state.dist%6;for(let z=6;z>-95;z-=6){draw(MESH.box,model(-2.3,-0.44,z+off,0.55,1,3.2),C.rut);draw(MESH.box,model(2.3,-0.44,z+off,0.55,1,3.2),C.rut)}
+  for(const t of state.trees){draw(MESH.box,model(t.x,0.9*t.s,t.z,0.5*t.s,1.8*t.s,0.5*t.s),C.trunk);draw(MESH.cone,model(t.x,1.6*t.s,t.z,2.8*t.s,2.6*t.s,2.8*t.s),C.pine1);draw(MESH.cone,model(t.x,3.0*t.s,t.z,2.1*t.s,2.4*t.s,2.1*t.s),C.pine2)}
+  for(const it of state.items){if(it.t==='ramp'){draw(MESH.ramp,model(it.x,0,it.z,2.6,1.35,3.6),C.ramp);draw(MESH.box,model(it.x,1.32,it.z-1.65,2.65,0.12,0.35),C.rampLip,C.rampEm)}else if(it.t==='target'&&it.ok){draw(MESH.box,model(it.x,it.y,it.z,1.45,1.45,1.45,it.rot*0.5,it.rot,0),C.target,C.targetEm);draw(MESH.box,model(it.x,it.y,it.z,1.6,0.35,1.6,it.rot*0.5,it.rot,0),C.band)}else if(it.t==='orb'&&it.ok){draw(MESH.box,model(it.x,it.y,it.z,0.9,0.9,0.9,it.rot,it.rot,it.rot),C.orb,C.orbEm)}}
+  for(const s of state.shots)draw(MESH.box,model(s.x,s.y,s.z,0.26,0.26,1.8),C.shot,C.shot);
+  for(const b of state.bursts)draw(MESH.box,model(b.x,b.y,b.z,0.42,0.42,0.42,b.life*8,b.life*6,0),C.burst,C.burstEm);
+  const px=state.px,py=state.py,pz=-1.2;
+  draw(MESH.box,model(px,0.02,pz,1.75,0.04,2.5),C.shadow);
+  draw(MESH.box,model(px,py+0.58,pz,1.45,0.55,2.35,state.pitch,0,state.roll),C.body);
+  draw(MESH.box,model(px,py+1.02,pz+0.1,1.05,0.45,1.15,state.pitch,0,state.roll),C.band);
+  draw(MESH.box,model(px-0.55,py+0.92,pz-0.85,0.18,0.18,0.95,state.pitch,0,state.roll),C.gun);
+  draw(MESH.box,model(px+0.55,py+0.92,pz-0.85,0.18,0.18,0.95,state.pitch,0,state.roll),C.gun);
+  for(const wx of Array.of(-0.82,0.82))for(const wz of Array.of(-0.78,0.78))draw(MESH.box,model(px+wx,py+0.38,pz+wz,0.36,0.72,0.72,0,0,state.roll*0.5),C.tire);
+  raf=requestAnimationFrame(loop);
 }
-
-function tri(a, p1, p2, p3) {
-  const ux = p2[0]-p1[0], uy = p2[1]-p1[1], uz = p2[2]-p1[2];
-  const vx = p3[0]-p1[0], vy = p3[1]-p1[1], vz = p3[2]-p1[2];
-  const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-  for (const p of [p1, p2, p3]) a.push(p[0], p[1], p[2], nx, ny, nz);
-}
-
-function box() {
-  const v = new Array();
-  const c = [
-    [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5],
-    [-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5]
-  ];
-  const f = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
-  for (const [a,b,d,e] of f) {
-    tri(v, c[a], c[b], c[d]);
-    tri(v, c[a], c[d], c[e]);
-  }
-  return mesh(v);
-}
-
-function cone() {
-  const v = new Array();
-  const top = new Array(0, 1, 0);
-  const bot = new Array(0, 0, 0);
-  for (let i = 0; i < 8; i++) {
-    const a1 = i * Math.PI / 4, a2 = (i + 1) * Math.PI / 4;
-    const p1 = [Math.cos(a1)*.5, 0, Math.sin(a1)*.5];
-    const p2 = [Math.cos(a2)*.5, 0, Math.sin(a2)*.5];
-    tri(v, p2, p1, top);
-    tri(v, p1, p2, bot);
-  }
-  return mesh(v);
-}
-
-function ramp() {
-  const v = new Array();
-  const fl = [-.5,0,.5], fr = [.5,0,.5], bl = [-.5,0,-.5], br = [.5,0,-.5], tl = [-.5,1,-.5], tr = [.5,1,-.5];
-  tri(v, fl, fr, tr); tri(v, fl, tr, tl);
-  tri(v, bl, tl, tr); tri(v, bl, tr, br);
-  tri(v, bl, fl, tl); tri(v, fr, br, tr);
-  return mesh(v);
-}
-
-const MESH = { box: box(), cone: cone(), ramp: ramp() };
-
-function persp(fov, asp, n, f) {
-  const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f);
-  return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
-}
-
-function lookAt(e, c, u) {
-  let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2], l = Math.hypot(zx, zy, zz);
-  zx /= l; zy /= l; zz /= l;
-  let xx = u[1]*zz - u[2]*zy, xy = u[2]*zx - u[0]*zz, xz = u[0]*zy - u[1]*zx;
-  l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
-  const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
-  return new Float32Array([
-    xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
-    -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1
-  ]);
-}
-
-function model(tx, ty, tz, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
-  const cx = Math.cos(rx), sxn = Math.sin(rx), cy = Math.cos(ry), syn = Math.sin(ry), cz = Math.cos(rz), szn = Math.sin(rz);
-  return new Float32Array([
-    sx*(cy*cz), sx*(cy*szn), sx*(-syn), 0,
-    sy*(sxn*syn*cz - cx*szn), sy*(sxn*syn*szn + cx*cz), sy*(sxn*cy), 0,
-    sz*(cx*syn*cz + sxn*szn), sz*(cx*syn*szn - sxn*cz), sz*(cx*cy), 0,
-    tx, ty, tz, 1
-  ]);
-}
-
-const Z3 = new Float32Array([0, 0, 0]);
-function draw(m, mat, col, em = Z3) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
-  gl.enableVertexAttribArray(loc.aPos);
-  gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(loc.aNorm);
-  gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 24, 12);
-  gl.uniformMatrix4fv(loc.uModel, false, mat);
-  gl.uniform3fv(loc.uColor, col);
-  gl.uniform3fv(loc.uEmissive, em);
-  gl.drawArrays(gl.TRIANGLES, 0, m.count);
-}
-
-let state = null, raf = null, popT = null;
-function pop(txt, col = '#fde047') {
-  const el = $('pop');
-  el.textContent = txt; el.style.color = col; el.style.opacity = '1';
-  clearTimeout(popT); popT = setTimeout(() => el.style.opacity = '0', 750);
-}
-
-function resize() {
-  const arw = $('arw'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = arw.clientWidth * dpr;
-  canvas.height = arw.clientHeight * dpr;
-  gl.viewport(0, 0, canvas.width, canvas.height);
-}
-window.addEventListener('resize', resize);
-
-const inp = { steer: 0, boost: false, keys: {} };
-const sz = $('sz'), kb = $('kb');
-let joyId = null;
-
-function moveJoy(x, y) {
-  const r = sz.getBoundingClientRect();
-  let dx = x - (r.left + r.width/2), dy = y - (r.top + r.height/2);
-  const d = Math.hypot(dx, dy);
-  if (d > 27) { dx = dx/d * 27; dy = dy/d * 27; }
-  kb.style.transform = `translate(${dx}px,${dy}px)`;
-  inp.steer = dx / 27;
-  inp.boost = dy < -12;
-}
-function endJoy() {
-  joyId = null; kb.style.transform = 'translate(0,0)'; inp.steer = 0; inp.boost = false;
-}
-sz.addEventListener('pointerdown', e => { e.preventDefault(); joyId = e.pointerId; sz.setPointerCapture(e.pointerId); moveJoy(e.clientX, e.clientY); });
-sz.addEventListener('pointermove', e => { if (e.pointerId === joyId) moveJoy(e.clientX, e.clientY); });
-sz.addEventListener('pointerup', e => { if (e.pointerId === joyId) endJoy(); });
-sz.addEventListener('pointercancel', endJoy);
-
-function jump() {
-  if (state && state.run && state.py <= 0.02) { state.vy = 12.5; beep(240, 'sine', 0.22, 0.18, 520); }
-}
-function fire() {
-  if (state && state.run && state.cd <= 0) {
-    state.cd = 0.16;
-    state.shots.push({ x: state.px, y: state.py + 0.85, z: -2.2 });
-    beep(880, 'sawtooth', 0.12, 0.14, 190);
-  }
-}
-$('jp').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-$('fb').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
-window.addEventListener('keydown', e => {
-  inp.keys[e.code] = true;
-  if (e.code === 'Space' || e.code === 'KeyZ') jump();
-  if (e.code === 'KeyX' || e.code === 'Enter') fire();
-});
-window.addEventListener('keyup', e => { inp.keys[e.code] = false; });
-
-function item(z) {
-  const r = Math.random(), x = (Math.random() - 0.5) * 8.4;
-  if (r < 0.55) return { t: 'target', x, y: Math.random() < 0.45 ? 2.4 : 0.9, z, rot: Math.random()*6, ok: true };
-  if (r < 0.82) return { t: 'ramp', x, y: 0, z, hit: false };
-  return { t: 'orb', x, y: 1.1, z, rot: 0, ok: true };
-}
-
-function go() {
-  $('mn').style.display = 'none'; $('rs').style.display = 'none'; $('wr').style.display = 'flex';
-  resize(); endJoy();
-  const trees = new Array();
-  const items = new Array();
-  for (let i = 0; i < 44; i++) trees.push({ x: (i%2 ? 1 : -1) * (7.2 + Math.random()*14), z: -i*2.5, s: 0.85 + Math.random()*0.7 });
-  for (let i = 0; i < 16; i++) items.push(item(-18 - i*7.5));
-  state = {
-    run: true, score: 0, hits: 0, jumps: 0, time: 60, boost: 100,
-    px: 0, py: 0, vy: 0, roll: 0, pitch: 0, cd: 0, dist: 0,
-    trees, items, shots: new Array(), bursts: new Array(), last: performance.now()
-  };
-  $('sc').textContent = '0'; $('tm').textContent = '60'; $('bf').style.width = '100%';
-  beep(330, 'triangle', 0.25, 0.15, 660);
-  if (raf) cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(loop);
-}
-
-function loop(now) {
-  if (!state.run) return;
-  const dt = Math.min((now - state.last) / 1000, 0.05);
-  state.last = now;
-  state.time -= dt;
-  if (state.time <= 0) {
-    state.run = false; $('tm').textContent = '0';
-    $('rc').innerHTML = `FINAL SCORE: <span style="color:#fde047">${state.score}</span><br>TARGETS BLASTED: ${state.hits} • AIR JUMPS: ${state.jumps}`;
-    $('rs').style.display = 'flex'; beep(440, 'triangle', 0.4, 0.18, 220); return;
-  }
-  $('tm').textContent = Math.ceil(state.time);
-
-  let st = inp.steer;
-  if (inp.keys['ArrowLeft'] || inp.keys['KeyA']) st = -1;
-  if (inp.keys['ArrowRight'] || inp.keys['KeyD']) st = 1;
-  const bst = inp.boost || inp.keys['ArrowUp'] || inp.keys['KeyW'] || inp.keys['ShiftLeft'];
-  let spd = 26;
-  if (bst && state.boost > 1) { spd = 42; state.boost = Math.max(0, state.boost - 34*dt); }
-  else state.boost = Math.min(100, state.boost + 14*dt);
-  $('bf').style.width = state.boost + '%';
-
-  state.cd = Math.max(0, state.cd - dt);
-  state.px = Math.max(-4.8, Math.min(4.8, state.px + st * 11.5 * dt));
-  state.roll += (-st * 0.28 - state.roll) * 10 * dt;
-  if (state.py > 0 || state.vy > 0) {
-state.py += state.vy * dt; state.vy -= 30 * dt;
-state.pitch = Math.max(-0.35, Math.min(0.4, state.vy * 0.03));
-if (state.py <= 0) { state.py = 0; state.vy = 0; state.pitch = 0; }
-} else state.pitch *= 0.85;
-state.dist += spd * dt;
-for (const t of state.trees) { t.z += spd * dt; if (t.z > 8) t.z -= 110; }
-for (let i = state.shots.length - 1; i >= 0; i--) {
-const s = state.shots[i]; s.z -= 75 * dt;
-if (s.z < -95) { state.shots.splice(i, 1); continue; }
-for (const it of state.items) {
-if (it.t === 'target' && it.ok && Math.abs(s.x-it.x)<1.35 && Math.abs(s.y-it.y)<1.4 && Math.abs(s.z-it.z)<2.2) {
-it.ok = false; state.shots.splice(i, 1); state.score += 150; state.hits++;
-$('sc').textContent = state.score; pop('+150 TARGET BLAST!', '#38bdf8'); beep(520, 'square', 0.16, 0.16, 110);
-for (let k = 0; k < 6; k++) state.bursts.push({ x: it.x, y: it.y, z: it.z, vx: (Math.random()-.5)*9, vy: Math.random()*7+2, vz: (Math.random()-.5)*9, life: 0.45 });
-break;
-}
-}
-}
-for (let i = state.bursts.length - 1; i >= 0; i--) {
-const b = state.bursts[i]; b.x += b.vxdt; b.y += b.vydt; b.z += b.vzdt; b.vy -= 18dt; b.life -= dt;
-if (b.life <= 0) state.bursts.splice(i, 1);
-}
-for (let i = 0; i < state.items.length; i++) {
-const it = state.items[i]; it.z += spd * dt; if (it.rot !== undefined) it.rot += 2.6 * dt;
-if (Math.abs(it.z + 1.2) < 1.35 && Math.abs(it.x - state.px) < 1.45) {
-if (it.t === 'ramp' && !it.hit && state.py < 0.8) {
-it.hit = true; state.vy = 16.5; state.score += 100; state.jumps++;
-$('sc').textContent = state.score; pop('+100 RAMP AIR!', '#fde047'); beep(280, 'triangle', 0.3, 0.2, 740);
-} else if (it.t === 'orb' && it.ok && Math.abs(it.y - (state.py+0.7)) < 1.3) {
-it.ok = false; state.boost = Math.min(100, state.boost + 40); state.score += 75;
-$('sc').textContent = state.score; pop('+BOOST & +75!', '#38bdf8'); beep(660, 'sine', 0.2, 0.16, 990);
-} else if (it.t === 'target' && it.ok && Math.abs(it.y - (state.py+0.7)) < 1.25) {
-it.ok = false; state.boost = Math.max(0, state.boost - 25);
-pop('CRASH! SHOOT CRATES!', '#f87171'); beep(130, 'sawtooth', 0.25, 0.2, 55);
-}
-}
-if (it.z > 8) state.items[i] = item(-112);
-}
-gl.enable(gl.DEPTH_TEST);
-gl.clearColor(0.95, 0.62, 0.24, 1);
-gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-gl.uniformMatrix4fv(loc.uProj, false, persp(62Math.PI/180, canvas.width/Math.max(1,canvas.height), 0.2, 120));
-gl.uniformMatrix4fv(loc.uView, false, lookAt([state.px0.55, 3.3+state.py0.45, 4.8], [state.px0.75, 1.1+state.py*0.35, -14], [0, 1, 0]));
-gl.uniform3f(loc.uSunDir, 0.35, 0.45, -0.82);
-gl.uniform3f(loc.uFogColor, 0.95, 0.62, 0.24);
-draw(MESH.box, model(6, 15, -88, 12, 12, 1, 0, 0, 0.4), [1.0, 0.9, 0.4], [0.9, 0.65, 0.15]);
-draw(MESH.box, model(0, -0.5, -45, 90, 1, 120), [0.32, 0.26, 0.14]);
-draw(MESH.box, model(0, -0.46, -45, 11.5, 1, 120), [0.55, 0.35, 0.18]);
-const off = state.dist % 6;
-for (let z = 6; z > -95; z -= 6) {
-draw(MESH.box, model(-2.3, -0.44, z + off, 0.55, 1, 3.2), [0.42, 0.25, 0.12]);
-draw(MESH.box, model(2.3, -0.44, z + off, 0.55, 1, 3.2), [0.42, 0.25, 0.12]);
-}
-for (const t of state.trees) {
-draw(MESH.box, model(t.x, 0.9t.s, t.z, 0.5t.s, 1.8t.s, 0.5t.s), [0.35, 0.2, 0.1]);
-draw(MESH.cone, model(t.x, 1.6t.s, t.z, 2.8t.s, 2.6t.s, 2.8t.s), [0.12, 0.38, 0.16]);
-draw(MESH.cone, model(t.x, 3.0t.s, t.z, 2.1t.s, 2.4t.s, 2.1t.s), [0.16, 0.46, 0.2]);
-}
-for (const it of state.items) {
-if (it.t === 'ramp') {
-draw(MESH.ramp, model(it.x, 0, it.z, 2.6, 1.35, 3.6), [0.76, 0.48, 0.18]);
-draw(MESH.box, model(it.x, 1.32, it.z - 1.65, 2.65, 0.12, 0.35), [0.98, 0.82, 0.18], [0.35, 0.25, 0.0]);
-} else if (it.t === 'target' && it.ok) {
-draw(MESH.box, model(it.x, it.y, it.z, 1.45, 1.45, 1.45, it.rot0.5, it.rot, 0), [0.95, 0.22, 0.22], [0.35, 0.05, 0.05]);
-draw(MESH.box, model(it.x, it.y, it.z, 1.6, 0.35, 1.6, it.rot0.5, it.rot, 0), [0.98, 0.85, 0.25]);
-} else if (it.t === 'orb' && it.ok) {
-draw(MESH.box, model(it.x, it.y, it.z, 0.9, 0.9, 0.9, it.rot, it.rot, it.rot), [0.22, 0.78, 0.98], [0.1, 0.45, 0.65]);
-}
-}
-for (const s of state.shots) draw(MESH.box, model(s.x, s.y, s.z, 0.26, 0.26, 1.8), [0.3, 0.95, 1.0], [0.2, 0.75, 0.95]);
-for (const b of state.bursts) draw(MESH.box, model(b.x, b.y, b.z, 0.42, 0.42, 0.42, b.life8, b.life6, 0), [1.0, 0.65, 0.15], [0.6, 0.25, 0.0]);
-const px = state.px, py = state.py, pz = -1.2;
-draw(MESH.box, model(px, 0.02, pz, 1.75, 0.04, 2.5), [0.1, 0.06, 0.03]);
-draw(MESH.box, model(px, py+0.58, pz, 1.45, 0.55, 2.35, state.pitch, 0, state.roll), [0.96, 0.62, 0.12]);
-draw(MESH.box, model(px, py+1.02, pz+0.1, 1.05, 0.45, 1.15, state.pitch, 0, state.roll), [0.2, 0.24, 0.28]);
-draw(MESH.box, model(px-0.55, py+0.92, pz-0.85, 0.18, 0.18, 0.95, state.pitch, 0, state.roll), [0.22, 0.75, 0.98]);
-draw(MESH.box, model(px+0.55, py+0.92, pz-0.85, 0.18, 0.18, 0.95, state.pitch, 0, state.roll), [0.22, 0.75, 0.98]);
-for (const wx of [-0.82, 0.82]) for (const wz of [-0.78, 0.78]) {
-draw(MESH.box, model(px+wx, py+0.38, pz+wz, 0.36, 0.72, 0.72, 0, 0, state.roll*0.5), [0.12, 0.12, 0.14]);
-}
-raf = requestAnimationFrame(loop);
-}
-
-
-
-<FollowUp>
-If you want, I can:
-* Add **enemy patrol buggies** that weave across lanes and shoot back
-* Add **combo multipliers** for chaining jumps and target blasts
-* Add **touch-drag steering** across the canvas in addition to the thumbstick
-</FollowUp>
+</script>
