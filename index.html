@@ -3,242 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plane Flyover Effect — Shorts Generator</title>
+  <title>Airplane Flying Over a House</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background: #0f0f0f;
-      color: #fff;
+      background: #111;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
       gap: 16px;
     }
 
-    /* 9:16 Vertical Shorts Container */
-    .shorts-frame {
+    /* 9:16 Vertical Video Frame */
+    .scene {
       position: relative;
       width: 360px;
       height: 640px;
-      background: linear-gradient(180deg, #4da6ff 0%, #99ccff 55%, #d9ecff 100%);
-      border-radius: 18px;
+      background: linear-gradient(180deg, #3b82f6 0%, #93c5fd 65%, #e0f2fe 100%);
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-      border: 2px solid #2a2a2a;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
 
-    /* Optional Live Camera Feed */
-    video#cameraFeed {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      z-index: 1;
-    }
-
-    /* Simulated Indoor Room Ceiling Cutout (Matches viral indoor Shorts) */
-    .ceiling-cutout {
-      position: absolute;
-      inset: 0;
-      border: 42px solid #e6e2d8;
-      box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-      z-index: 4;
-      transition: opacity 0.3s ease;
-    }
-
-    .ceiling-cutout.hidden {
-      opacity: 0;
-    }
-
-    /* Moving Clouds */
+    /* Soft Drifting Clouds */
     .cloud {
       position: absolute;
-      background: rgba(255, 255, 255, 0.75);
-      border-radius: 50px;
-      filter: blur(8px);
-      z-index: 2;
-      animation: drift 18s linear infinite;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      filter: blur(6px);
+      animation: cloudDrift 20s linear infinite;
     }
+    .cloud.c1 { width: 140px; height: 40px; top: 80px; left: -150px; }
+    .cloud.c2 { width: 190px; height: 50px; top: 180px; left: -210px; animation-delay: 7s; }
 
-    .cloud.c1 { width: 160px; height: 45px; top: 18%; left: -180px; }
-    .cloud.c2 { width: 220px; height: 60px; top: 52%; left: -240px; animation-delay: 6s; }
-
-    @keyframes drift {
+    @keyframes cloudDrift {
       from { transform: translateX(0); }
-      to { transform: translateX(650px); }
+      to { transform: translateX(600px); }
     }
 
-    /* Plane & Contrail Wrapper */
-    .plane-wrapper {
+    /* House & Yard at the Bottom */
+    .ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 140px;
+      background: #2e7d32;
+      z-index: 3;
+    }
+
+    .house {
+      position: absolute;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 120px;
+      background: #f5f0e6;
+      border: 2px solid #d6cbb8;
+      z-index: 4;
+    }
+
+    .roof {
+      position: absolute;
+      bottom: 228px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 135px solid transparent;
+      border-right: 135px solid transparent;
+      border-bottom: 75px solid #5c3a21;
+      z-index: 5;
+    }
+
+    .door {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 64px;
+      background: #7c2d12;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .window {
+      position: absolute;
+      top: 28px;
+      width: 36px;
+      height: 36px;
+      background: #bae6fd;
+      border: 3px solid #78350f;
+    }
+    .window.left { left: 26px; }
+    .window.right { right: 26px; }
+
+    /* Tree beside the house */
+    .tree-trunk {
+      position: absolute;
+      bottom: 110px;
+      left: 28px;
+      width: 16px;
+      height: 70px;
+      background: #5c4033;
+      z-index: 4;
+    }
+    .tree-leaves {
+      position: absolute;
+      bottom: 160px;
+      left: 4px;
+      width: 64px;
+      height: 64px;
+      background: #1b5e20;
+      border-radius: 50%;
+      z-index: 5;
+    }
+
+    /* Airplane & Contrails */
+    .plane-box {
       position: absolute;
       left: 50%;
-      bottom: -350px;
-      transform: translateX(-50%) scale(0.35);
-      z-index: 3;
-      pointer-events: none;
+      bottom: 120px;
+      transform: translateX(-50%) scale(0.25);
+      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
+      animation: flyOverHouse 4s ease-in-out infinite;
     }
 
-    .plane-wrapper.fly {
-      animation: flyover 2.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
-    }
-
-    @keyframes flyover {
+    @keyframes flyOverHouse {
       0% {
-        bottom: -320px;
-        transform: translateX(-55%) scale(0.3) rotate(4deg);
-        opacity: 0.9;
+        bottom: 130px;
+        transform: translateX(-60%) scale(0.22) rotate(4deg);
+        opacity: 0;
       }
-      45% {
-        bottom: 35%;
-        transform: translateX(-50%) scale(1.15) rotate(0deg);
+      15% {
         opacity: 1;
+      }
+      55% {
+        bottom: 340px;
+        transform: translateX(-50%) scale(1.05) rotate(0deg);
       }
       100% {
-        bottom: 115%;
-        transform: translateX(-45%) scale(1.65) rotate(-3deg);
+        bottom: 700px;
+        transform: translateX(-40%) scale(1.6) rotate(-3deg);
         opacity: 1;
       }
     }
 
-    /* Contrails behind engines */
     .contrails {
       display: flex;
       justify-content: space-between;
-      width: 96px;
-      margin-top: -28px;
+      width: 84px;
+      margin-top: -22px;
     }
 
     .trail {
-      width: 10px;
-      height: 260px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
-      filter: blur(4px);
-      border-radius: 999px;
+      width: 8px;
+      height: 220px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0));
+      filter: blur(3px);
     }
 
-    /* Viral Meme Caption Overlay */
-    .caption-box {
+    /* Passing Shadow over the House */
+    .plane-shadow {
       position: absolute;
-      top: 16%;
+      bottom: 135px;
       left: 50%;
-      transform: translateX(-50%);
-      background: #ffffff;
-      color: #0f0f0f;
-      font-weight: 800;
-      font-size: 20px;
-      padding: 8px 16px;
-      border-radius: 10px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      white-space: nowrap;
-      z-index: 6;
-      text-align: center;
-    }
-
-    /* Shorts UI Watermark Overlay */
-    .shorts-ui {
-      position: absolute;
-      bottom: 16px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+      width: 180px;
+      height: 45px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 50%;
+      filter: blur(10px);
       z-index: 6;
       pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      animation: shadowPass 4s ease-in-out infinite;
     }
 
-    .shorts-meta {
-      font-size: 13px;
-      line-height: 1.4;
+    @keyframes shadowPass {
+      0%, 25% {
+        transform: translate(-180px, 40px) scale(0.5);
+        opacity: 0;
+      }
+      50% {
+        transform: translate(-90px, 0px) scale(1);
+        opacity: 0.7;
+      }
+      75%, 100% {
+        transform: translate(60px, -40px) scale(0.6);
+        opacity: 0;
+      }
     }
 
-    .shorts-badge {
-      display: inline-block;
-      background: rgba(0, 0, 0, 0.55);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin-top: 4px;
-    }
-
-    /* Control Panel */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      max-width: 420px;
-    }
-
-    button, input {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #333;
-      background: #1f1f1f;
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 600;
       color: #fff;
-      font-size: 14px;
+      background: #ef4444;
+      border: none;
+      border-radius: 10px;
       cursor: pointer;
     }
-
-    button.primary {
-      background: #ff0033;
-      border-color: #ff0033;
-      font-weight: 700;
-    }
-
     button:hover {
-      opacity: 0.9;
+      background: #dc2626;
     }
   </style>
 </head>
 <body>
 
-  <div class="shorts-frame" id="frame">
-    <!-- Live Camera Background -->
-    <video id="cameraFeed" autoplay playsinline muted></video>
-
-    <!-- Sky Clouds -->
+  <div class="scene" id="scene">
     <div class="cloud c1"></div>
     <div class="cloud c2"></div>
 
-    <!-- Indoor Skylight / Ceiling Frame -->
-    <div class="ceiling-cutout" id="ceilingFrame"></div>
-
-    <!-- Meme Text Overlay -->
-    <div class="caption-box" id="captionText">Bro,What? 🗣️✌️</div>
-
-    <!-- Commercial Airliner SVG (Belly View) -->
-    <div class="plane-wrapper" id="plane">
-      <svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://w3.org">
-        <!-- Drop Shadow -->
-        <g opacity="0.25" transform="translate(14, 18)">
-          <path d="M130 12C136 12 141 32 141 65L245 132V148L141 118V192L182 222V234L130 220L78 234V222L119 192V118L15 148V132L119 65C119 32 124 12 130 12Z" fill="#000"/>
-        </g>
-        <!-- Main Fuselage & Wings -->
-        <path d="M130 10C137 10 142 32 142 66L248 134V150L142 120V195L184 225V238L130 223L76 238V225L118 195V120L12 150V134L118 66C118 32 123 10 130 10Z" fill="#F4F6F9" stroke="#CBD5E1" stroke-width="2"/>
-        <!-- Underbelly Shading -->
-        <ellipse cx="130" cy="122" rx="11" ry="98" fill="#E2E8F0"/>
-        <!-- Left & Right Jet Engines -->
-        <rect x="78" y="102" width="14" height="30" rx="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
-        <rect x="168" y="102" width="14" height="30" rx="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
-        <!-- Cockpit Windows -->
-        <path d="M123 24C127 21 133 21 137 24L135 29C132 27 128 27 125 29L123 24Z" fill="#1E293B"/>
+    <!-- Airplane -->
+    <div class="plane-box" id="plane">
+      <svg width="220" height="220" viewBox="0 0 260 260" fill="none">
+        <path d="M130 10C137 10 142 32 142 66L248 134V150L142 120V195L184 225V238L130 223L76 238V225L118 195V120L12 150V134L118 66C118 32 123 10 130 10Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <ellipse cx="130" cy="122" rx="11" ry="98" fill="#e2e8f0"/>
+        <rect x="78" y="102" width="14" height="30" rx="6" fill="#94a3b8"/>
+        <rect x="168" y="102" width="14" height="30" rx="6" fill="#94a3b8"/>
       </svg>
       <div class="contrails">
         <div class="trail"></div>
@@ -246,109 +239,35 @@
       </div>
     </div>
 
-    <!-- Shorts Overlay -->
-    <div class="shorts-ui">
-      <div class="shorts-meta">
-        <strong>@V01DONYT-PHL</strong>
-        <div>Plane Flyover</div>
-        <span class="shorts-badge">✨ Effect • Plane Flyover</span>
-      </div>
+    <!-- Shadow sweeping across the roof -->
+    <div class="plane-shadow" id="shadow"></div>
+
+    <!-- House & Scenery -->
+    <div class="tree-trunk"></div>
+    <div class="tree-leaves"></div>
+    <div class="roof"></div>
+    <div class="house">
+      <div class="window left"></div>
+      <div class="window right"></div>
+      <div class="door"></div>
     </div>
+    <div class="ground"></div>
   </div>
 
-  <!-- Interactive Controls -->
-  <div class="controls">
-    <button class="primary" onclick="triggerFlyover()">✈️ Trigger Flyover</button>
-    <button onclick="toggleCamera()">📷 Use Live Camera</button>
-    <button onclick="toggleCeiling()">🏠 Toggle Ceiling Frame</button>
-    <input type="text" id="captionInput" value="Bro,What? 🗣️✌️" oninput="updateCaption()" placeholder="Edit meme text..." />
-  </div>
+  <button onclick="restartAnimation()">Replay Flyover</button>
 
   <script>
-    const plane = document.getElementById("plane");
-    const cameraFeed = document.getElementById("cameraFeed");
-    const ceilingFrame = document.getElementById("ceilingFrame");
-    const captionText = document.getElementById("captionText");
-    const captionInput = document.getElementById("captionInput");
-    let streamActive = false;
+    function restartAnimation() {
+      const plane = document.getElementById("plane");
+      const shadow = document.getElementById("shadow");
 
-    function triggerFlyover() {
-      plane.classList.remove("fly");
-      void plane.offsetWidth; // Reset CSS animation
-      plane.classList.add("fly");
-      playJetSound();
+      plane.style.animation = "none";
+      shadow.style.animation = "none";
+      void plane.offsetWidth;
+      plane.style.animation = "flyOverHouse 4s ease-in-out infinite";
+      shadow.style.animation = "shadowPass 4s ease-in-out infinite";
     }
+  </script>
 
-    function updateCaption() {
-      captionText.textContent = captionInput.value || " ";
-    }
-
-    function toggleCeiling() {
-      ceilingFrame.classList.toggle("hidden");
-    }
-
-    async function toggleCamera() {
-      if (streamActive) {
-        const tracks = cameraFeed.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-        cameraFeed.style.display = "none";
-        streamActive = false;
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-        cameraFeed.srcObject = stream;
-        cameraFeed.style.display = "block";
-        streamActive = true;
-      } catch (err) {
-        alert("Camera access denied or unavailable. Using sky background instead.");
-      }
-    }
-
-    // Synthesized Jet Roar Sound Effect (Web Audio API - No external audio file needed)
-    function playJetSound() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const bufferSize = ctx.sampleRate * 2.5;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(140, ctx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(650, ctx.currentTime + 1.1);
-      filter.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 2.5);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.01, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 1.1);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start();
-    }
-
-    // Auto-play once on load
-window.addEventListener("load", () => setTimeout(triggerFlyover, 400));
-
-### What's Built In
-*   **Synthesized Jet Roar:** Uses the browser's built-in Web Audio API to generate a realistic low-pass jet flyover sound without needing external `.mp3` files.
-*   **Live Camera AR Mode:** Lets you point your phone or webcam at your ceiling or window so the plane appears to fly right over your room.
-*   **Editable Caption Box:** Lets you swap out the text (`Bro,What? 🗣️✌️`, `Wow,so real 😌✌️`, etc.) live before recording.
-
-<FollowUp>
-Would you like me to customize this further—such as **adding a Python/MoviePy script** that renders an actual `.mp4` video file directly over a video you already recorded, or **changing the plane style and flight path**?
-</FollowUp>
+</body>
+</html>
