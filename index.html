@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Airplane Flying Over a House</title>
+  <title>Realistic Plane Flyover Over House</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,262 +12,510 @@
     }
 
     body {
-      background: #111;
+      background: #0a0a0c;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      gap: 16px;
+      gap: 14px;
+      padding: 12px;
     }
 
-    /* 9:16 Vertical Video Frame */
-    .scene {
+    .phone-frame {
       position: relative;
       width: 360px;
       height: 640px;
-      background: linear-gradient(180deg, #3b82f6 0%, #93c5fd 65%, #e0f2fe 100%);
-      border-radius: 16px;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      border: 2px solid #222;
+      background: #1a2a40;
+      cursor: pointer;
     }
 
-    /* Soft Drifting Clouds */
-    .cloud {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.8);
-      border-radius: 999px;
-      filter: blur(6px);
-      animation: cloudDrift 20s linear infinite;
-    }
-    .cloud.c1 { width: 140px; height: 40px; top: 80px; left: -150px; }
-    .cloud.c2 { width: 190px; height: 50px; top: 180px; left: -210px; animation-delay: 7s; }
-
-    @keyframes cloudDrift {
-      from { transform: translateX(0); }
-      to { transform: translateX(600px); }
-    }
-
-    /* House & Yard at the Bottom */
-    .ground {
-      position: absolute;
-      bottom: 0;
+    canvas {
+      display: block;
       width: 100%;
-      height: 140px;
-      background: #2e7d32;
-      z-index: 3;
+      height: 100%;
     }
 
-    .house {
-      position: absolute;
-      bottom: 110px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 220px;
-      height: 120px;
-      background: #f5f0e6;
-      border: 2px solid #d6cbb8;
-      z-index: 4;
-    }
-
-    .roof {
-      position: absolute;
-      bottom: 228px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 135px solid transparent;
-      border-right: 135px solid transparent;
-      border-bottom: 75px solid #5c3a21;
-      z-index: 5;
-    }
-
-    .door {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 38px;
-      height: 64px;
-      background: #7c2d12;
-      border-radius: 4px 4px 0 0;
-    }
-
-    .window {
-      position: absolute;
-      top: 28px;
-      width: 36px;
-      height: 36px;
-      background: #bae6fd;
-      border: 3px solid #78350f;
-    }
-    .window.left { left: 26px; }
-    .window.right { right: 26px; }
-
-    /* Tree beside the house */
-    .tree-trunk {
-      position: absolute;
-      bottom: 110px;
-      left: 28px;
-      width: 16px;
-      height: 70px;
-      background: #5c4033;
-      z-index: 4;
-    }
-    .tree-leaves {
-      position: absolute;
-      bottom: 160px;
-      left: 4px;
-      width: 64px;
-      height: 64px;
-      background: #1b5e20;
-      border-radius: 50%;
-      z-index: 5;
-    }
-
-    /* Airplane & Contrails */
-    .plane-box {
-      position: absolute;
-      left: 50%;
-      bottom: 120px;
-      transform: translateX(-50%) scale(0.25);
-      z-index: 2;
+    .controls {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      animation: flyOverHouse 4s ease-in-out infinite;
-    }
-
-    @keyframes flyOverHouse {
-      0% {
-        bottom: 130px;
-        transform: translateX(-60%) scale(0.22) rotate(4deg);
-        opacity: 0;
-      }
-      15% {
-        opacity: 1;
-      }
-      55% {
-        bottom: 340px;
-        transform: translateX(-50%) scale(1.05) rotate(0deg);
-      }
-      100% {
-        bottom: 700px;
-        transform: translateX(-40%) scale(1.6) rotate(-3deg);
-        opacity: 1;
-      }
-    }
-
-    .contrails {
-      display: flex;
-      justify-content: space-between;
-      width: 84px;
-      margin-top: -22px;
-    }
-
-    .trail {
-      width: 8px;
-      height: 220px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0));
-      filter: blur(3px);
-    }
-
-    /* Passing Shadow over the House */
-    .plane-shadow {
-      position: absolute;
-      bottom: 135px;
-      left: 50%;
-      width: 180px;
-      height: 45px;
-      background: rgba(0, 0, 0, 0.25);
-      border-radius: 50%;
-      filter: blur(10px);
-      z-index: 6;
-      pointer-events: none;
-      animation: shadowPass 4s ease-in-out infinite;
-    }
-
-    @keyframes shadowPass {
-      0%, 25% {
-        transform: translate(-180px, 40px) scale(0.5);
-        opacity: 0;
-      }
-      50% {
-        transform: translate(-90px, 0px) scale(1);
-        opacity: 0.7;
-      }
-      75%, 100% {
-        transform: translate(60px, -40px) scale(0.6);
-        opacity: 0;
-      }
+      gap: 10px;
     }
 
     button {
-      padding: 10px 20px;
-      font-size: 15px;
-      font-weight: 600;
+      background: #1f2937;
       color: #fff;
-      background: #ef4444;
-      border: none;
+      border: 1px solid #374151;
+      padding: 10px 16px;
       border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
     }
-    button:hover {
+
+    button.primary {
       background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    button:hover {
+      opacity: 0.9;
     }
   </style>
 </head>
 <body>
 
-  <div class="scene" id="scene">
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-
-    <!-- Airplane -->
-    <div class="plane-box" id="plane">
-      <svg width="220" height="220" viewBox="0 0 260 260" fill="none">
-        <path d="M130 10C137 10 142 32 142 66L248 134V150L142 120V195L184 225V238L130 223L76 238V225L118 195V120L12 150V134L118 66C118 32 123 10 130 10Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-        <ellipse cx="130" cy="122" rx="11" ry="98" fill="#e2e8f0"/>
-        <rect x="78" y="102" width="14" height="30" rx="6" fill="#94a3b8"/>
-        <rect x="168" y="102" width="14" height="30" rx="6" fill="#94a3b8"/>
-      </svg>
-      <div class="contrails">
-        <div class="trail"></div>
-        <div class="trail"></div>
-      </div>
-    </div>
-
-    <!-- Shadow sweeping across the roof -->
-    <div class="plane-shadow" id="shadow"></div>
-
-    <!-- House & Scenery -->
-    <div class="tree-trunk"></div>
-    <div class="tree-leaves"></div>
-    <div class="roof"></div>
-    <div class="house">
-      <div class="window left"></div>
-      <div class="window right"></div>
-      <div class="door"></div>
-    </div>
-    <div class="ground"></div>
+  <div class="phone-frame" id="frame" title="Click to trigger flyover + sound">
+    <canvas id="scene" width="720" height="1280"></canvas>
   </div>
 
-  <button onclick="restartAnimation()">Replay Flyover</button>
+  <div class="controls">
+    <button class="primary" id="flyBtn">✈️ Trigger Flyover + Audio</button>
+    <button id="timeBtn">🌅 Switch Day / Dusk</button>
+  </div>
 
   <script>
-    function restartAnimation() {
-      const plane = document.getElementById("plane");
-      const shadow = document.getElementById("shadow");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
 
-      plane.style.animation = "none";
-      shadow.style.animation = "none";
-      void plane.offsetWidth;
-      plane.style.animation = "flyOverHouse 4s ease-in-out infinite";
-      shadow.style.animation = "shadowPass 4s ease-in-out infinite";
+    let isDusk = false;
+    let startTime = performance.now();
+    const CYCLE_DURATION = 5200; // ms per flyover
+
+    // Generate soft multi-layered clouds
+    const clouds = Array.from({ length: 7 }, (_, i) => ({
+      x: Math.random() * W,
+      y: 110 + i * 75,
+      scale: 0.7 + Math.random() * 0.9,
+      speed: 6 + Math.random() * 10
+    }));
+
+    // Procedural noise grain for realistic phone-camera look
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = 180;
+    grainCanvas.height = 320;
+    const gCtx = grainCanvas.getContext("2d");
+    const gImg = gCtx.createImageData(180, 320);
+    for (let i = 0; i < gImg.data.length; i += 4) {
+      const v = Math.random() * 255;
+      gImg.data[i] = v;
+      gImg.data[i + 1] = v;
+      gImg.data[i + 2] = v;
+      gImg.data[i + 3] = 11; // subtle film grain
     }
-  </script>
+    gCtx.putImageData(gImg, 0, 0);
 
-</body>
-</html>
+    // Web Audio API realistic Doppler jet roar
+    let audioCtx = null;
+    function playJetRoar() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const duration = 4.6;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Pink-ish noise for deep turbine rumble
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.22;
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      const now = audioCtx.currentTime;
+      filter.frequency.setValueAtTime(110, now);
+      filter.frequency.exponentialRampToValueAtTime(520, now + 2.3);
+      filter.frequency.exponentialRampToValueAtTime(95, now + duration);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.65, now + 2.3);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      source.start();
+    }
+
+    function drawSky() {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.85);
+      if (!isDusk) {
+        skyGrad.addColorStop(0, "#1d4ed8");
+        skyGrad.addColorStop(0.45, "#60a5fa");
+        skyGrad.addColorStop(0.85, "#dbeafe");
+        skyGrad.addColorStop(1, "#f8fafc");
+      } else {
+        skyGrad.addColorStop(0, "#0f172a");
+        skyGrad.addColorStop(0.45, "#3b2f63");
+        skyGrad.addColorStop(0.78, "#c2410c");
+        skyGrad.addColorStop(1, "#fdba74");
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun glare / atmospheric bloom
+      const sunX = W * 0.78;
+      const sunY = isDusk ? H * 0.68 : H * 0.22;
+      const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 260);
+      sunGrad.addColorStop(0, isDusk ? "rgba(254, 215, 170, 0.9)" : "rgba(255, 255, 255, 0.75)");
+      sunGrad.addColorStop(0.3, isDusk ? "rgba(251, 146, 60, 0.35)" : "rgba(255, 255, 255, 0.2)");
+      sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawCloud(c, dt) {
+      c.x += c.speed * dt;
+      if (c.x > W + 220) c.x = -220;
+
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.scale, c.scale);
+      const puffs = [,
+        [55, -14, 78],
+,
+        [-48, 10, 52],
+        [45, 18, 65]
+      ];
+      puffs.forEach(([px, py, r]) => {
+        const g = ctx.createRadialGradient(px, py - r * 0.2, r * 0.1, px, py, r);
+        if (!isDusk) {
+          g.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+          g.addColorStop(0.65, "rgba(241, 245, 249, 0.55)");
+          g.addColorStop(1, "rgba(226, 232, 240, 0)");
+        } else {
+          g.addColorStop(0, "rgba(254, 215, 170, 0.65)");
+          g.addColorStop(0.65, "rgba(154, 52, 18, 0.35)");
+          g.addColorStop(1, "rgba(15, 23, 42, 0)");
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawDetailedAirliner(x, y, scale, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // 1. Twin Volumetric Contrails + Wingtip Vortices
+      const trailLengths = [
+        { offsetX: -54, width: 12, len: 520, alpha: 0.55 },
+        { offsetX: 54, width: 12, len: 520, alpha: 0.55 },
+        { offsetX: -165, width: 4, len: 340, alpha: 0.28 },
+        { offsetX: 165, width: 4, len: 340, alpha: 0.28 }
+      ];
+
+      trailLengths.forEach(t => {
+        const grad = ctx.createLinearGradient(0, 10, 0, t.len);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${t.alpha})`);
+        grad.addColorStop(0.5, `rgba(255, 255, 255, ${t.alpha * 0.45})`);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(t.offsetX - t.width * 0.4, 15);
+        ctx.lineTo(t.offsetX + t.width * 0.4, 15);
+        ctx.lineTo(t.offsetX + t.width * 2.4, t.len);
+        ctx.lineTo(t.offsetX - t.width * 2.4, t.len);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 2. Swept Main Wings (with realistic underwing shadow gradient)
+      const wingGrad = ctx.createLinearGradient(-180, 0, 180, 0);
+      wingGrad.addColorStop(0, "#94a3b8");
+      wingGrad.addColorStop(0.25, "#cbd5e1");
+      wingGrad.addColorStop(0.5, "#f8fafc");
+      wingGrad.addColorStop(0.75, "#cbd5e1");
+      wingGrad.addColorStop(1, "#94a3b8");
+
+      ctx.fillStyle = wingGrad;
+      ctx.beginPath();
+      // Left Wing
+      ctx.moveTo(-16, -24);
+      ctx.lineTo(-175, 48);
+      ctx.lineTo(-178, 62);
+      ctx.lineTo(-16, 26);
+      // Right Wing
+      ctx.lineTo(16, 26);
+      ctx.lineTo(178, 62);
+      ctx.lineTo(175, 48);
+      ctx.lineTo(16, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Flap track fairings under wings
+      ctx.fillStyle = "#64748b";
+      [-95, -55, 55, 95].forEach(fx => {
+        ctx.fillRect(fx - 2, 16, 4, 24);
+      });
+
+      // 3. Horizontal Tail Stabilizers
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(-8, 108);
+      ctx.lineTo(-68, 144);
+      ctx.lineTo(-66, 154);
+      ctx.lineTo(-6, 134);
+      ctx.lineTo(6, 134);
+      ctx.lineTo(66, 154);
+      ctx.lineTo(68, 144);
+      ctx.lineTo(8, 108);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Twin Underwing Turbofan Engines
+      [-54, 54].forEach(ex => {
+        const engGrad = ctx.createLinearGradient(ex - 11, 0, ex + 11, 0);
+        engGrad.addColorStop(0, "#475569");
+        engGrad.addColorStop(0.5, "#e2e8f0");
+        engGrad.addColorStop(1, "#334155");
+        ctx.fillStyle = engGrad;
+        ctx.beginPath();
+        ctx.roundRect(ex - 11, -18, 22, 42, 9);
+        ctx.fill();
+
+        // Dark intake & exhaust nozzle
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(ex, -17, 9, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(ex - 7, 22, 14, 6);
+      });
+
+      // 5. Cylindrical 3D Fuselage (Belly Perspective)
+      const fuseGrad = ctx.createLinearGradient(-19, 0, 19, 0);
+      fuseGrad.addColorStop(0, "#64748b");
+      fuseGrad.addColorStop(0.28, "#e2e8f0");
+      fuseGrad.addColorStop(0.52, "#ffffff");
+      fuseGrad.addColorStop(0.78, "#cbd5e1");
+      fuseGrad.addColorStop(1, "#475569");
+
+      ctx.fillStyle = fuseGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -155);
+ctx.bezierCurveTo(18, -135, 19, -90, 19, 60);
+ctx.bezierCurveTo(18, 115, 8, 148, 0, 160);
+ctx.bezierCurveTo(-8, 148, -18, 115, -19, 60);
+ctx.bezierCurveTo(-19, -90, -18, -135, 0, -155);
+ctx.closePath();
+ctx.fill();
+// Airline belly branding & landing gear bay doors
+ctx.strokeStyle = "rgba(71, 85, 105, 0.45)";
+ctx.lineWidth = 1.5;
+ctx.strokeRect(-11, 8, 22, 26);
+// Cockpit windshield wrap
+ctx.fillStyle = "#0f172a";
+ctx.beginPath();
+ctx.moveTo(-10, -132);
+ctx.quadraticCurveTo(0, -142, 10, -132);
+ctx.lineTo(8, -125);
+ctx.quadraticCurveTo(0, -132, -8, -125);
+ctx.closePath();
+ctx.fill();
+// Blinking Aviation Strobe & Beacon Lights
+const blink = Math.sin(performance.now() * 0.015) > 0.65;
+if (blink) {
+// Red belly anti-collision beacon
+const redGlow = ctx.createRadialGradient(0, 12, 1, 0, 12, 22);
+redGlow.addColorStop(0, "rgba(255, 40, 40, 1)");
+redGlow.addColorStop(1, "rgba(255, 0, 0, 0)");
+ctx.fillStyle = redGlow;
+ctx.beginPath();
+ctx.arc(0, 12, 22, 0, Math.PI * 2);
+ctx.fill();
+// Wingtip strobes (Red left, Green right)
+ctx.fillStyle = "#ef4444";
+ctx.beginPath();
+ctx.arc(-176, 54, 4, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#22c55e";
+ctx.beginPath();
+ctx.arc(176, 54, 4, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+function drawSuburbanHouseAndTrees(shadowProgress) {
+// Distant tree line silhouette
+ctx.fillStyle = isDusk ? "#09151e" : "#1e3a2f";
+for (let x = -20; x < W + 40; x += 48) {
+const h = 150 + Math.sin(x * 0.05) * 35;
+ctx.beginPath();
+ctx.arc(x, H - 150, h * 0.55, 0, Math.PI * 2);
+ctx.fill();
+}
+// House Roof (Low-angle upward perspective looking past eaves)
+const roofTopY = H - 310;
+const eaveY = H - 185;
+// Shingled pitched roof
+const roofGrad = ctx.createLinearGradient(0, roofTopY, 0, eaveY);
+roofGrad.addColorStop(0, isDusk ? "#1e293b" : "#475569");
+roofGrad.addColorStop(1, isDusk ? "#0f172a" : "#1e293b");
+ctx.fillStyle = roofGrad;
+ctx.beginPath();
+ctx.moveTo(85, eaveY);
+ctx.lineTo(220, roofTopY);
+ctx.lineTo(540, roofTopY);
+ctx.lineTo(665, eaveY);
+ctx.closePath();
+ctx.fill();
+// Subtle shingle texture lines
+ctx.strokeStyle = "rgba(0,0,0,0.28)";
+ctx.lineWidth = 2;
+for (let sy = roofTopY + 14; sy < eaveY; sy += 14) {
+ctx.beginPath();
+ctx.moveTo(95, sy);
+ctx.lineTo(655, sy);
+ctx.stroke();
+}
+// Chimney
+ctx.fillStyle = isDusk ? "#271c19" : "#7c2d12";
+ctx.fillRect(480, roofTopY - 42, 42, 65);
+ctx.fillStyle = "#0f172a";
+ctx.fillRect(476, roofTopY - 46, 50, 7);
+// House Siding / Wall
+const wallGrad = ctx.createLinearGradient(0, eaveY, 0, H);
+wallGrad.addColorStop(0, isDusk ? "#334155" : "#cbd5e1");
+wallGrad.addColorStop(1, isDusk ? "#1e293b" : "#94a3b8");
+ctx.fillStyle = wallGrad;
+ctx.fillRect(110, eaveY, 530, H - eaveY);
+// Horizontal lap siding lines
+ctx.strokeStyle = "rgba(0,0,0,0.18)";
+for (let wy = eaveY + 16; wy < H; wy += 16) {
+ctx.beginPath();
+ctx.moveTo(110, wy);
+ctx.lineTo(640, wy);
+ctx.stroke();
+}
+// Roof eave overhang shadow
+ctx.fillStyle = "rgba(0,0,0,0.45)";
+ctx.fillRect(110, eaveY, 530, 14);
+// Upper Bedroom Windows (Warm glow at dusk, sky reflection by day)
+[185, 455].forEach(wx => {
+ctx.fillStyle = "#f8fafc";
+ctx.fillRect(wx - 6, eaveY + 34, 112, 118);
+const winGrad = ctx.createLinearGradient(wx, eaveY + 40, wx + 100, eaveY + 146);
+if (isDusk) {
+winGrad.addColorStop(0, "#fef08a");
+winGrad.addColorStop(1, "#f59e0b");
+} else {
+winGrad.addColorStop(0, "#1e3a8a");
+winGrad.addColorStop(0.5, "#3b82f6");
+winGrad.addColorStop(1, "#93c5fd");
+}
+ctx.fillStyle = winGrad;
+ctx.fillRect(wx, eaveY + 40, 100, 106);
+// Window muntin bars
+ctx.fillStyle = "#f8fafc";
+ctx.fillRect(wx + 48, eaveY + 40, 4, 106);
+ctx.fillRect(wx, eaveY + 91, 100, 4);
+});
+// Sweeping Airplane Shadow across Roof & Siding
+if (shadowProgress > 0.1 && shadowProgress < 0.85) {
+const sx = 120 + shadowProgress * 560;
+const sy = roofTopY + 30 + (1 - shadowProgress) * 140;
+ctx.save();
+ctx.translate(sx, sy);
+ctx.rotate(-0.25);
+ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
+ctx.filter = "blur(14px)";
+ctx.beginPath();
+ctx.ellipse(0, 0, 160, 32, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+// Foreground Oak Tree Branches framing the left edge (adds depth)
+ctx.fillStyle = isDusk ? "#050b10" : "#0f291e";
+ctx.beginPath();
+ctx.arc(30, H - 140, 135, 0, Math.PI * 2);
+ctx.arc(105, H - 70, 115, 0, Math.PI * 2);
+ctx.fill();
+// Power line & utility pole silhouette on right edge (classic neighborhood detail)
+ctx.strokeStyle = isDusk ? "rgba(15,23,42,0.8)" : "rgba(30,41,59,0.55)";
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(0, H - 350);
+ctx.quadraticCurveTo(W * 0.5, H - 315, W, H - 365);
+ctx.stroke();
+}
+let lastFrame = performance.now();
+function render(now) {
+const dt = (now - lastFrame) / 1000;
+lastFrame = now;
+const elapsed = (now - startTime) % CYCLE_DURATION;
+const t = elapsed / CYCLE_DURATION; // 0 -> 1
+// Smooth cubic ease for realistic perspective acceleration overhead
+const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+// Subtle handheld phone camera shake when plane passes closest overhead
+const overheadIntensity = Math.exp(-Math.pow((t - 0.52) / 0.16, 2));
+const shakeX = (Math.random() - 0.5) * 7 * overheadIntensity;
+const shakeY = (Math.random() - 0.5) * 7 * overheadIntensity;
+ctx.save();
+ctx.translate(shakeX, shakeY);
+drawSky();
+clouds.forEach(c => drawCloud(c, dt));
+// Plane rises from behind the roof and sweeps huge overhead
+const planeX = W * 0.44 + ease * 95;
+const planeY = (H - 250) - Math.pow(t, 1.35) * (H + 180);
+const planeScale = 0.24 + Math.pow(t, 1.45) * 1.95;
+const planeAngle = 0.14 - t * 0.08;
+drawDetailedAirliner(planeX, planeY, planeScale, planeAngle);
+drawSuburbanHouseAndTrees(t);
+// Subtle phone camera film grain & lens vignette
+ctx.drawImage(grainCanvas, 0, 0, W, H);
+const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.35, W / 2, H / 2, H * 0.72);
+vig.addColorStop(0, "rgba(0,0,0,0)");
+vig.addColorStop(1, "rgba(0,0,0,0.38)");
+ctx.fillStyle = vig;
+ctx.fillRect(0, 0, W, H);
+ctx.restore();
+requestAnimationFrame(render);
+}
+document.getElementById("flyBtn").addEventListener("click", () => {
+startTime = performance.now();
+playJetRoar();
+});
+document.getElementById("frame").addEventListener("click", () => {
+startTime = performance.now();
+playJetRoar();
+});
+document.getElementById("timeBtn").addEventListener("click", () => {
+isDusk = !isDusk;
+});
+requestAnimationFrame(render);
+
+
+
+### What Makes This Look Realistic
+*   **3D Perspective Scaling & Underbelly Shading:** Instead of a flat icon, the jet has cylindrical shading, underwing flap fairings, turbofan intakes, blinking red/green navigation strobes, and twin contrails that grow dramatically as it passes directly overhead.
+*   **Handheld Camera Shake & Film Grain:** Adds subtle phone-camera micro-shake right as the plane roars past the roofline, plus light optical vignetting and overhead utility wires.
+*   **Day & Dusk Modes:** Click **"Switch Day / Dusk"** to flip between a bright afternoon sky and a sunset sky with glowing upstairs windows.
+
+<FollowUp>
+Would you like to tweak anything—such as **making it fly even lower over the roof**, **adding a caption overlay for Shorts/TikTok**, or **exporting a Python script that renders an actual `.mp4` video file**?
+</FollowUp>
