@@ -1,146 +1,354 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PURE (2008) — 3D WebGL</title>
-<style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
-html,body{margin:0;width:100%;height:100%;background:#0a0603;color:#fff;overflow:hidden;display:flex;justify-content:center;align-items:center}
-.tv{width:100%;max-width:480px;height:100%;max-height:840px;background:#140c05;display:flex;flex-direction:column;position:relative}
-.mn,.rs{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#fffbeb,#d97706 48%,#1c0f06);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:20}
-.rs{display:none;background:rgba(14,8,4,.94)}
-.bt{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:2px solid #e0f2fe;border-radius:99px;padding:14px 36px;font-weight:900;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 20px rgba(2,132,199,.6)}
-.arw{flex:1;position:relative;overflow:hidden}
-canvas{width:100%;height:100%;display:block}
-.flare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 48% 43%,rgba(255,253,235,.55) 0%,rgba(255,235,175,.18) 28%,transparent 62%);mix-blend-mode:screen}
-.pos{position:absolute;bottom:14px;left:10px;background:rgba(12,8,4,.75);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 9px;font-weight:900;font-style:italic;font-size:.85rem}
-.hud-r{position:absolute;bottom:12px;right:10px;display:flex;align-items:center;gap:6px;background:rgba(10,8,6,.68);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 10px}
-.flm{width:86px;height:11px;background:#090d16;border-radius:99px;overflow:hidden;border:1px solid #38bdf8;box-shadow:0 0 10px rgba(56,189,248,.6)}
-.flf{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#38bdf8,#ffffff)}
-.ico{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72rem;border:1.5px solid #fff}
-.top-hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:900;font-size:.82rem;text-shadow:0 2px 5px #000}
-.pop{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-weight:900;font-size:1.3rem;text-shadow:0 2px 8px #000;pointer-events:none}
-.dk{height:114px;background:#160d06;border-top:2px solid #78350f;display:flex;justify-content:space-between;align-items:center;padding:10px 18px}
-.sz{position:relative;width:86px;height:86px;border-radius:50%;background:rgba(251,191,36,.15);border:2px solid #f59e0b;touch-action:none}
-.kb{position:absolute;top:23px;left:23px;width:36px;height:36px;border-radius:50%;background:#fbbf24;border:2px solid #fff;pointer-events:none}
-.jp,.fb{width:62px;height:62px;border-radius:50%;color:#fff;font-weight:900;border:2px solid #bae6fd;cursor:pointer}
-.jp{background:radial-gradient(#38bdf8,#0369a1)}.fb{width:76px;height:76px;background:radial-gradient(#f87171,#b91c1c);border-color:#fecaca;font-size:.95rem}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plane Flyover Effect — Shorts Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #0f0f0f;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    /* 9:16 Vertical Shorts Container */
+    .shorts-frame {
+      position: relative;
+      width: 360px;
+      height: 640px;
+      background: linear-gradient(180deg, #4da6ff 0%, #99ccff 55%, #d9ecff 100%);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      border: 2px solid #2a2a2a;
+    }
+
+    /* Optional Live Camera Feed */
+    video#cameraFeed {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 1;
+    }
+
+    /* Simulated Indoor Room Ceiling Cutout (Matches viral indoor Shorts) */
+    .ceiling-cutout {
+      position: absolute;
+      inset: 0;
+      border: 42px solid #e6e2d8;
+      box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.3s ease;
+    }
+
+    .ceiling-cutout.hidden {
+      opacity: 0;
+    }
+
+    /* Moving Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 50px;
+      filter: blur(8px);
+      z-index: 2;
+      animation: drift 18s linear infinite;
+    }
+
+    .cloud.c1 { width: 160px; height: 45px; top: 18%; left: -180px; }
+    .cloud.c2 { width: 220px; height: 60px; top: 52%; left: -240px; animation-delay: 6s; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(650px); }
+    }
+
+    /* Plane & Contrail Wrapper */
+    .plane-wrapper {
+      position: absolute;
+      left: 50%;
+      bottom: -350px;
+      transform: translateX(-50%) scale(0.35);
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .plane-wrapper.fly {
+      animation: flyover 2.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    }
+
+    @keyframes flyover {
+      0% {
+        bottom: -320px;
+        transform: translateX(-55%) scale(0.3) rotate(4deg);
+        opacity: 0.9;
+      }
+      45% {
+        bottom: 35%;
+        transform: translateX(-50%) scale(1.15) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        bottom: 115%;
+        transform: translateX(-45%) scale(1.65) rotate(-3deg);
+        opacity: 1;
+      }
+    }
+
+    /* Contrails behind engines */
+    .contrails {
+      display: flex;
+      justify-content: space-between;
+      width: 96px;
+      margin-top: -28px;
+    }
+
+    .trail {
+      width: 10px;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(4px);
+      border-radius: 999px;
+    }
+
+    /* Viral Meme Caption Overlay */
+    .caption-box {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #0f0f0f;
+      font-weight: 800;
+      font-size: 20px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      z-index: 6;
+      text-align: center;
+    }
+
+    /* Shorts UI Watermark Overlay */
+    .shorts-ui {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 6;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .shorts-meta {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .shorts-badge {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    /* Control Panel */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 420px;
+    }
+
+    button, input {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #1f1f1f;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: #ff0033;
+      border-color: #ff0033;
+      font-weight: 700;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
 </head>
 <body>
-<div class="tv">
-  <div class="mn" id="mn">
-    <h1 style="font-style:italic;font-size:2.4rem;margin:0 0 8px;text-shadow:0 3px 0 #451a03">PURE 2008 3D</h1>
-    <p style="max-width:275px;margin:0 0 22px">True 3D WebGL valley trail! Steer with stick, push up to boost, jump ramps &amp; blast rival quads!</p>
-    <button class="bt" onclick="go()">▶ LAUNCH 3D TRAIL</button>
-  </div>
-  <div class="arw" id="arw">
-    <canvas id="c"></canvas>
-    <div class="flare"></div>
-    <div class="top-hud"><span style="color:#fde047">SCORE: <b id="sc">0</b></span><span>TIME: <b id="tm">60</b>s</span></div>
-    <div class="pos" id="rk">11 / 12</div>
-    <div class="hud-r"><div class="ico" style="background:#0284c7">✕</div><div class="flm"><div class="flf" id="flf"></div></div><div class="ico" style="background:#b91c1c">◯</div></div>
-    <div class="pop" id="pop"></div>
-  </div>
-  <div class="dk">
-    <div class="sz" id="sz"><div class="kb" id="kb"></div></div>
-    <div style="display:flex;gap:10px;align-items:center">
-      <button class="jp" id="jp">✕<br>JUMP</button>
-      <button class="fb" id="fb">◯<br>FIRE</button>
+
+  <div class="shorts-frame" id="frame">
+    <!-- Live Camera Background -->
+    <video id="cameraFeed" autoplay playsinline muted></video>
+
+    <!-- Sky Clouds -->
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+
+    <!-- Indoor Skylight / Ceiling Frame -->
+    <div class="ceiling-cutout" id="ceilingFrame"></div>
+
+    <!-- Meme Text Overlay -->
+    <div class="caption-box" id="captionText">Bro,What? 🗣️✌️</div>
+
+    <!-- Commercial Airliner SVG (Belly View) -->
+    <div class="plane-wrapper" id="plane">
+      <svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://w3.org">
+        <!-- Drop Shadow -->
+        <g opacity="0.25" transform="translate(14, 18)">
+          <path d="M130 12C136 12 141 32 141 65L245 132V148L141 118V192L182 222V234L130 220L78 234V222L119 192V118L15 148V132L119 65C119 32 124 12 130 12Z" fill="#000"/>
+        </g>
+        <!-- Main Fuselage & Wings -->
+        <path d="M130 10C137 10 142 32 142 66L248 134V150L142 120V195L184 225V238L130 223L76 238V225L118 195V120L12 150V134L118 66C118 32 123 10 130 10Z" fill="#F4F6F9" stroke="#CBD5E1" stroke-width="2"/>
+        <!-- Underbelly Shading -->
+        <ellipse cx="130" cy="122" rx="11" ry="98" fill="#E2E8F0"/>
+        <!-- Left & Right Jet Engines -->
+        <rect x="78" y="102" width="14" height="30" rx="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+        <rect x="168" y="102" width="14" height="30" rx="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+        <!-- Cockpit Windows -->
+        <path d="M123 24C127 21 133 21 137 24L135 29C132 27 128 27 125 29L123 24Z" fill="#1E293B"/>
+      </svg>
+      <div class="contrails">
+        <div class="trail"></div>
+        <div class="trail"></div>
+      </div>
+    </div>
+
+    <!-- Shorts Overlay -->
+    <div class="shorts-ui">
+      <div class="shorts-meta">
+        <strong>@V01DONYT-PHL</strong>
+        <div>Plane Flyover</div>
+        <span class="shorts-badge">✨ Effect • Plane Flyover</span>
+      </div>
     </div>
   </div>
-  <div class="rs" id="rs">
-    <h1 style="font-size:2.1rem;margin:0 0 10px">FINISH!</h1>
-    <p id="rc" style="font-size:1.1rem;font-weight:800;margin:0 0 22px"></p>
-    <button class="bt" onclick="go()">↻ RIDE AGAIN</button>
+
+  <!-- Interactive Controls -->
+  <div class="controls">
+    <button class="primary" onclick="triggerFlyover()">✈️ Trigger Flyover</button>
+    <button onclick="toggleCamera()">📷 Use Live Camera</button>
+    <button onclick="toggleCeiling()">🏠 Toggle Ceiling Frame</button>
+    <input type="text" id="captionInput" value="Bro,What? 🗣️✌️" oninput="updateCaption()" placeholder="Edit meme text..." />
   </div>
-</div>
-<script>
-const $=id=>document.getElementById(id),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});
-let ac=null,eo=null,st=null,raf=null,pt=null;
-function ia(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}
-function eng(on){try{ia();if(on&&!eo){eo=ac.createOscillator();const g=ac.createGain(),f=ac.createBiquadFilter();eo.type='sawtooth';eo.frequency.value=46;f.type='lowpass';f.frequency.value=180;g.gain.value=.05;eo.connect(f);f.connect(g);g.connect(ac.destination);eo.start()}else if(!on&&eo){eo.stop();eo.disconnect();eo=null}}catch(e){}}
-function sfx(f,t,d,v=.15,s=0){try{ia();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,ac.currentTime);if(s)o.frequency.exponentialRampToValueAtTime(s,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-const VS=`attribute vec3 aPos,aNorm;attribute vec2 aUv;uniform mat4 uProj,uView,uModel;varying vec3 vNorm,vWp;varying vec2 vUv;void main(){vec4 wp=uModel*vec4(aPos,1.0);vWp=wp.xyz;vNorm=mat3(uModel)*aNorm;vUv=aUv;gl_Position=uProj*uView*wp;}`;
-const FS=`precision mediump float;varying vec3 vNorm,vWp;varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uColor,uEm,uSun,uFog;uniform float uUseTex;void main(){vec3 n=normalize(vNorm);float diff=max(dot(n,normalize(uSun)),0.0);vec3 base=mix(uColor,texture2D(uTex,vUv).rgb*uColor,uUseTex);vec3 lit=base*(0.46+0.34*n.y+diff*0.95)+uEm;gl_FragColor=vec4(mix(lit,uFog,clamp((length(vWp)-20.0)/74.0,0.0,1.0)),1.0);}`;
-function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
-const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
-const loc={aPos:gl.getAttribLocation(prog,'aPos'),aNorm:gl.getAttribLocation(prog,'aNorm'),aUv:gl.getAttribLocation(prog,'aUv'),uProj:gl.getUniformLocation(prog,'uProj'),uView:gl.getUniformLocation(prog,'uView'),uModel:gl.getUniformLocation(prog,'uModel'),uColor:gl.getUniformLocation(prog,'uColor'),uEm:gl.getUniformLocation(prog,'uEm'),uSun:gl.getUniformLocation(prog,'uSun'),uFog:gl.getUniformLocation(prog,'uFog'),uUseTex:gl.getUniformLocation(prog,'uUseTex')};
-const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
-const tc=document.createElement('canvas');tc.width=128;tc.height=128;const tx=tc.getContext('2d');
-tx.fillStyle='#5c4528';tx.fillRect(0,0,128,128);
-for(let i=0;i<900;i++){tx.fillStyle=i%3?'rgba(32,20,10,.35)':'rgba(135,105,55,.35)';tx.fillRect(Math.random()*128,Math.random()*128,3,6)}
-tx.fillStyle='rgba(45,62,22,.45)';for(let i=0;i<160;i++)tx.fillRect(Math.random()*128,Math.random()*128,6,4);
-gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.generateMipmap(gl.TEXTURE_2D);
-function mesh(v){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);return{b,n:v.length/8}}
-function tri(a,p1,p2,p3,u1,u2,u3){const ux=p2.at(0)-p1.at(0),uy=p2.at(1)-p1.at(1),uz=p2.at(2)-p1.at(2),vx=p3.at(0)-p1.at(0),vy=p3.at(1)-p1.at(1),vz=p3.at(2)-p1.at(2),nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const ps=Array.of(p1,p2,p3),us=Array.of(u1,u2,u3);for(let i=0;i<3;i++)a.push(ps.at(i).at(0),ps.at(i).at(1),ps.at(i).at(2),nx,ny,nz,us.at(i).at(0),us.at(i).at(1))}
-const U0=Array.of(0,0),U1=Array.of(1,0),U2=Array.of(1,1),U3=Array.of(0,1);
-const MESH={
-box:(()=>{const v=Array.of(),c=Array.of(Array.of(-.5,-.5,.5),Array.of(.5,-.5,.5),Array.of(.5,.5,.5),Array.of(-.5,.5,.5),Array.of(-.5,-.5,-.5),Array.of(.5,-.5,-.5),Array.of(.5,.5,-.5),Array.of(-.5,.5,-.5));for(const q of Array.of(Array.of(0,1,2,3),Array.of(5,4,7,6),Array.of(4,0,3,7),Array.of(1,5,6,2),Array.of(3,2,6,7),Array.of(4,5,1,0))){tri(v,c.at(q.at(0)),c.at(q.at(1)),c.at(q.at(2)),U0,U1,U2);tri(v,c.at(q.at(0)),c.at(q.at(2)),c.at(q.at(3)),U0,U2,U3)}return mesh(v)})(),
-cone:(()=>{const v=Array.of(),top=Array.of(0,1,0),bot=Array.of(0,0,0);for(let i=0;i<8;i++){const a1=i*Math.PI/4,a2=(i+1)*Math.PI/4,p1=Array.of(Math.cos(a1)*.5,0,Math.sin(a1)*.5),p2=Array.of(Math.cos(a2)*.5,0,Math.sin(a2)*.5);tri(v,p2,p1,top,U0,U1,U2);tri(v,p1,p2,bot,U0,U1,U2)}return mesh(v)})(),
-ramp:(()=>{const v=Array.of(),fl=Array.of(-.5,0,.5),fr=Array.of(.5,0,.5),bl=Array.of(-.5,0,-.5),br=Array.of(.5,0,-.5),tl=Array.of(-.5,1,-.5),tr=Array.of(.5,1,-.5);tri(v,fl,fr,tr,U0,U1,U2);tri(v,fl,tr,tl,U0,U2,U3);tri(v,bl,tl,tr,U0,U1,U2);tri(v,bl,tr,br,U0,U2,U3);tri(v,bl,fl,tl,U0,U1,U2);tri(v,fr,br,tr,U0,U1,U2);return mesh(v)})(),
-valley:(()=>{const v=Array.of(),xs=Array.of(-26,-11,-4.8,0,4.8,11,26),ys=Array.of(7.5,2.6,0.12,-0.08,0.12,3.4,9.2);for(let z=12;z>-110;z-=10){const z2=z-10,v1=z*0.18,v2=z2*0.18;for(let i=0;i<6;i++){const p1=Array.of(xs.at(i),ys.at(i),z),p2=Array.of(xs.at(i+1),ys.at(i+1),z),p3=Array.of(xs.at(i+1),ys.at(i+1),z2),p4=Array.of(xs.at(i),ys.at(i),z2);tri(v,p1,p2,p3,Array.of(i,v1),Array.of(i+1,v1),Array.of(i+1,v2));tri(v,p1,p3,p4,Array.of(i,v1),Array.of(i+1,v2),Array.of(i,v2))}}return mesh(v)})()
-};
-function persp(fov,asp,n,f){const t=1/Math.tan(fov/2),nf=1/(n-f);return Float32Array.of(t/asp,0,0,0,0,t,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0)}
-function lookAt(e,c,u){let zx=e.at(0)-c.at(0),zy=e.at(1)-c.at(1),zz=e.at(2)-c.at(2),l=Math.hypot(zx,zy,zz);zx/=l;zy/=l;zz/=l;let xx=u.at(1)*zz-u.at(2)*zy,xy=u.at(2)*zx-u.at(0)*zz,xz=u.at(0)*zy-u.at(1)*zx;l=Math.hypot(xx,xy,xz);xx/=l;xy/=l;xz/=l;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;return Float32Array.of(xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e.at(0)+xy*e.at(1)+xz*e.at(2)),-(yx*e.at(0)+yy*e.at(1)+yz*e.at(2)),-(zx*e.at(0)+zy*e.at(1)+zz*e.at(2)),1)}
-function model(tx,ty,tz,sx,sy,sz,rx=0,ry=0,rz=0){const cx=Math.cos(rx),sxn=Math.sin(rx),cy=Math.cos(ry),syn=Math.sin(ry),cz=Math.cos(rz),szn=Math.sin(rz);return Float32Array.of(sx*(cy*cz),sx*(cy*szn),sx*(-syn),0,sy*(sxn*syn*cz-cx*szn),sy*(sxn*syn*szn+cx*cz),sy*(sxn*cy),0,sz*(cx*syn*cz+sxn*szn),sz*(cx*syn*szn-sxn*cz),sz*(cx*cy),0,tx,ty,tz,1)}
-const C={zero:Float32Array.of(0,0,0),up:Float32Array.of(0,1,0),white:Float32Array.of(1,1,1),sun:Float32Array.of(1,.98,.85),sunEm:Float32Array.of(1,.92,.7),trunk:Float32Array.of(.24,.15,.08),leaf1:Float32Array.of(.34,.42,.15),leaf2:Float32Array.of(.45,.52,.19),pine1:Float32Array.of(.18,.26,.11),pine2:Float32Array.of(.24,.34,.14),ramp:Float32Array.of(.62,.42,.2),lip:Float32Array.of(.22,.78,.98),lipEm:Float32Array.of(.1,.4,.6),enemy:Float32Array.of(.88,.22,.18),gold:Float32Array.of(.98,.78,.2),orb:Float32Array.of(.22,.82,1),orbEm:Float32Array.of(.15,.55,.85),shot:Float32Array.of(.4,.95,1),burst:Float32Array.of(1,.68,.18),shd:Float32Array.of(.12,.08,.04),atv:Float32Array.of(.78,.22,.16),shirt:Float32Array.of(.82,.82,.8),jeans:Float32Array.of(.22,.3,.42),helm:Float32Array.of(.94,.94,.92),tire:Float32Array.of(.08,.08,.09),shock:Float32Array.of(.7,.72,.75)};
-function draw(m,mat,col,em=C.zero,ut=0){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(loc.aNorm);gl.vertexAttribPointer(loc.aNorm,3,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(loc.aUv);gl.vertexAttribPointer(loc.aUv,2,gl.FLOAT,false,32,24);gl.uniformMatrix4fv(loc.uModel,false,mat);gl.uniform3fv(loc.uColor,col);gl.uniform3fv(loc.uEm,em);gl.uniform1f(loc.uUseTex,ut);gl.drawArrays(gl.TRIANGLES,0,m.n)}
-function pop(t,c='#fde047'){const e=$('pop');e.textContent=t;e.style.color=c;clearTimeout(pt);pt=setTimeout(()=>e.textContent='',700)}
-function rsz(){const a=$('arw'),d=Math.min(window.devicePixelRatio||1,2);cv.width=a.clientWidth*d;cv.height=a.clientHeight*d;gl.viewport(0,0,cv.width,cv.height)}
-window.addEventListener('resize',rsz);
-const inp={x:0,b:0,k:{}},sz=$('sz'),kb=$('kb');let jid=null;
-function mj(x,y){const r=sz.getBoundingClientRect();let dx=x-r.left-43,dy=y-r.top-43,d=Math.hypot(dx,dy);if(d>26){dx=dx/d*26;dy=dy/d*26}kb.style.transform=`translate(${dx}px,${dy}px)`;inp.x=dx/26;inp.b=dy<-12?1:0}
-function ej(){jid=null;kb.style.transform='translate(0,0)';inp.x=0;inp.b=0}
-sz.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;sz.setPointerCapture(e.pointerId);mj(e.clientX,e.clientY)});
-sz.addEventListener('pointermove',e=>{if(e.pointerId===jid)mj(e.clientX,e.clientY)});
-sz.addEventListener('pointerup',e=>{if(e.pointerId===jid)ej()});
-function jmp(){if(st&&st.r&&st.py<=0.02){st.vy=13;sfx(185,'sine',.24,.2,490)}}
-function fir(){if(st&&st.r&&st.cd<=0){st.cd=.15;st.sh.push({x:st.px,y:st.py+0.95,z:-2.1});sfx(920,'sawtooth',.11,.15,175)}}
-$('jp').addEventListener('pointerdown',e=>{e.preventDefault();jmp()});
-$('fb').addEventListener('pointerdown',e=>{e.preventDefault();fir()});
-window.addEventListener('keydown',e=>{inp.k[e.code]=1;if(e.code==='Space')jmp();if(e.code==='KeyX'||e.code==='Enter')fir()});
-window.addEventListener('keyup',e=>{inp.k[e.code]=0});
-function mk(z){const r=Math.random(),x=(Math.random()-.5)*7.8;return{t:r<.55?'e':r<.82?'r':'o',x,z,vx:(Math.random()-.5)*3,rot:0,ok:1}}
-function go(){$('mn').style.display='none';$('rs').style.display='none';rsz();ej();eng(1);const tr=Array.of(),it=Array.of();for(let i=0;i<48;i++){const sd=i%2?1:-1,ox=sd*(6.4+Math.random()*9);tr.push({x:ox,y:(Math.abs(ox)-4.8)*0.42,z:-i*2.4,s:0.9+Math.random()*0.9,pine:sd>0})}for(let i=0;i<16;i++)it.push(mk(-22-i*7.5));st={r:1,sc:0,ht:0,tm:60,th:100,px:0,py:0,vy:0,rl:0,pt2:0,cd:0,ds:0,tr,it,sh:Array.of(),pt:Array.of(),lt:performance.now()};sfx(310,'triangle',.25,.16,640);if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(lp)}
-function lp(now){
-  if(!st.r)return;
-  const dt=Math.min((now-st.lt)/1000,.05);st.lt=now;st.tm-=dt;
-  if(st.tm<=0){st.r=0;eng(0);$('rc').innerHTML=`SCORE: <span style="color:#fde047">${st.sc}</span><br>QUADS BLASTED: ${st.ht}`;$('rs').style.display='flex';sfx(420,'triangle',.4,.2,210);return}
-  let sx=inp.x;if(inp.k.ArrowLeft||inp.k.KeyA)sx=-1;if(inp.k.ArrowRight||inp.k.KeyD)sx=1;
-  const bs=inp.b||inp.k.ArrowUp||inp.k.KeyW||inp.k.ShiftLeft;let sp=25;
-  if(bs&&st.th>1){sp=41;st.th=Math.max(0,st.th-30*dt)}else st.th=Math.min(100,st.th+14*dt);
-  if(eo)eo.frequency.value=46+(sp-25)*2.2+st.py*4;
-  st.cd=Math.max(0,st.cd-dt);st.px=Math.max(-4.3,Math.min(4.3,st.px+sx*11*dt));st.rl+=(-sx*.32-st.rl)*11*dt;
-  if(st.py>0||st.vy>0){st.py+=st.vy*dt;st.vy-=30*dt;st.pt2=Math.max(-.38,Math.min(.42,st.vy*.032));if(st.py<=0){st.py=0;st.vy=0;st.pt2=0;sfx(105,'sine',.12,.18,52)}}else st.pt2*=.85;
-  st.ds+=sp*dt;
-  for(const t of st.tr){t.z+=sp*dt;if(t.z>8)t.z-=115}
-  for(let i=st.sh.length-1;i>=0;i--){const s=st.sh.at(i);s.z-=78*dt;if(s.z<-95){st.sh.splice(i,1);continue}for(const o of st.it){if(o.t==='e'&&o.ok&&Math.abs(s.x-o.x)<1.35&&Math.abs(s.z-o.z)<2.3&&s.y<2.2){o.ok=0;st.sh.splice(i,1);st.sc+=150;st.ht++;pop('+150 QUAD WRECKED!','#38bdf8');sfx(140,'sawtooth',.25,.25,45);for(let k=0;k<7;k++)st.pt.push({x:o.x,y:.8,z:o.z,vx:(Math.random()-.5)*10,vy:Math.random()*8+2,vz:(Math.random()-.5)*10,l:.45});break}}}
-  for(let i=st.pt.length-1;i>=0;i--){const p=st.pt.at(i);p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=19*dt;p.l-=dt;if(p.l<=0)st.pt.splice(i,1)}
-  for(let i=0;i<st.it.length;i++){const o=st.it.at(i);o.z+=sp*dt;o.rot+=2.6*dt;if(o.t==='e'&&o.ok){o.x+=o.vx*dt;if(Math.abs(o.x)>4)o.vx*=-1}if(Math.abs(o.z+1.2)<1.35&&Math.abs(o.x-st.px)<1.4){if(o.t==='r'&&st.py<.8){st.vy=17;st.sc+=100;pop('+100 DIRT AIR!','#fde047');sfx(255,'triangle',.3,.22,710)}else if(o.t==='o'&&o.ok){o.ok=0;st.th=Math.min(100,st.th+40);st.sc+=75;pop('+THRILL!','#38bdf8');sfx(660,'sine',.2,.16,990)}else if(o.t==='e'&&o.ok&&st.py<1.1){o.ok=0;st.th=Math.max(0,st.th-25);pop('COLLISION! SHOOT QUADS!','#f87171');sfx(110,'sawtooth',.25,.2,45)}}if(o.z>8)st.it.splice(i,1,mk(-112))}
-  $('sc').textContent=st.sc;$('tm').textContent=Math.ceil(st.tm);$('flf').style.width=st.th+'%';$('rk').textContent=Math.max(1,11-st.ht)+' / 12';
-  gl.enable(gl.DEPTH_TEST);gl.clearColor(.92,.84,.66,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(loc.uProj,false,persp(58*Math.PI/180,cv.width/Math.max(1,cv.height),.2,120));
-  gl.uniformMatrix4fv(loc.uView,false,lookAt(Float32Array.of(st.px*.55,2.55+st.py*.42,3.9),Float32Array.of(st.px*.75,1.25+st.py*.35,-16),C.up));
-  gl.uniform3f(loc.uSun,.05,.32,-.94);gl.uniform3f(loc.uFog,.92,.84,.66);
-  draw(MESH.box,model(-1,11,-92,16,16,1,0,0,.4),C.sun,C.sunEm);
-  draw(MESH.valley,model(0,0,st.ds%10,1,1,1),C.white,C.zero,1);
-  for(const t of st.tr){draw(MESH.box,model(t.x,t.y+1.2*t.s,t.z,.42*t.s,2.4*t.s,.42*t.s),C.trunk);if(t.pine){draw(MESH.cone,model(t.x,t.y+2.1*t.s,t.z,2.7*t.s,2.8*t.s,2.7*t.s),C.pine1);draw(MESH.cone,model(t.x,t.y+3.6*t.s,t.z,2.0*t.s,2.6*t.s,2.0*t.s),C.pine2)}else{draw(MESH.box,model(t.x,t.y+3.1*t.s,t.z,2.8*t.s,2.0*t.s,2.6*t.s,.2,.5,0),C.leaf1);draw(MESH.box,model(t.x+.4*t.s,t.y+3.7*t.s,t.z,2.1*t.s,1.6*t.s,2.0*t.s,0,.8,.2),C.leaf2)}}
-  for(const o of st.it){if(o.t==='r'){draw(MESH.ramp,model(o.x,0,o.z,2.6,1.2,3.6),C.ramp,C.zero,1);draw(MESH.box,model(o.x,1.18,o.z-1.65,2.65,.12,.35),C.lip,C.lipEm)}else if(o.t==='e'&&o.ok){draw(MESH.box,model(o.x,.52,o.z,1.15,.48,1.85),C.enemy);draw(MESH.box,model(o.x,1.02,o.z+.1,.65,.55,.65),C.gold);for(const wx of Array.of(-.7,.7))for(const wz of Array.of(-.65,.65))draw(MESH.box,model(o.x+wx,.36,o.z+wz,.34,.68,.68),C.tire)}else if(o.t==='o'&&o.ok){draw(MESH.box,model(o.x,1.05,o.z,.85,.85,.85,o.rot,o.rot,o.rot),C.orb,C.orbEm)}}
-  for(const s of st.sh)draw(MESH.box,model(s.x,s.y,s.z,.22,.22,1.9),C.shot,C.shot);
-  for(const b of st.pt)draw(MESH.box,model(b.x,b.y,b.z,.4,.4,.4,b.l*8,b.l*6,0),C.burst,C.burst);
-  const px=st.px,py=st.py,pz=-1.2;
-  draw(MESH.box,model(px,.02,pz,1.65,.04,2.2),C.shd);
-  draw(MESH.box,model(px,py+.56,pz,1.02,.42,1.9,st.pt2,0,st.rl),C.atv);
-  draw(MESH.box,model(px-.32,py+.48,pz+.72,.14,.42,.14,st.pt2,0,st.rl+.2),C.shock);
-  draw(MESH.box,model(px+.32,py+.48,pz+.72,.14,.42,.14,st.pt2,0,st.rl-.2),C.shock);
-  draw(MESH.box,model(px,py+.86,pz+.18,.56,.36,.55,st.pt2,0,st.rl*1.2),C.jeans);
-  draw(MESH.box,model(px,py+1.26,pz+.06,.64,.58,.42,st.pt2-.2,0,st.rl*1.3),C.shirt);
-  draw(MESH.box,model(px,py+1.7,pz-.04,.38,.38,.42,st.pt2,0,st.rl*1.3),C.helm);
-  for(const wx of Array.of(-.74,.74))for(const wz of Array.of(-.68,.68))draw(MESH.box,model(px+wx,py+.38,pz+wz,.38,.76,.76,0,0,st.rl*.6),C.tire);
-  raf=requestAnimationFrame(lp);
-}
-</script>
-</body>
-</html>
+
+  <script>
+    const plane = document.getElementById("plane");
+    const cameraFeed = document.getElementById("cameraFeed");
+    const ceilingFrame = document.getElementById("ceilingFrame");
+    const captionText = document.getElementById("captionText");
+    const captionInput = document.getElementById("captionInput");
+    let streamActive = false;
+
+    function triggerFlyover() {
+      plane.classList.remove("fly");
+      void plane.offsetWidth; // Reset CSS animation
+      plane.classList.add("fly");
+      playJetSound();
+    }
+
+    function updateCaption() {
+      captionText.textContent = captionInput.value || " ";
+    }
+
+    function toggleCeiling() {
+      ceilingFrame.classList.toggle("hidden");
+    }
+
+    async function toggleCamera() {
+      if (streamActive) {
+        const tracks = cameraFeed.srcObject.getTracks();
+        tracks.forEach(track => track.stop());
+        cameraFeed.style.display = "none";
+        streamActive = false;
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        cameraFeed.srcObject = stream;
+        cameraFeed.style.display = "block";
+        streamActive = true;
+      } catch (err) {
+        alert("Camera access denied or unavailable. Using sky background instead.");
+      }
+    }
+
+    // Synthesized Jet Roar Sound Effect (Web Audio API - No external audio file needed)
+    function playJetSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const bufferSize = ctx.sampleRate * 2.5;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(140, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(650, ctx.currentTime + 1.1);
+      filter.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 2.5);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.01, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 1.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+
+    // Auto-play once on load
+window.addEventListener("load", () => setTimeout(triggerFlyover, 400));
+
+### What's Built In
+*   **Synthesized Jet Roar:** Uses the browser's built-in Web Audio API to generate a realistic low-pass jet flyover sound without needing external `.mp3` files.
+*   **Live Camera AR Mode:** Lets you point your phone or webcam at your ceiling or window so the plane appears to fly right over your room.
+*   **Editable Caption Box:** Lets you swap out the text (`Bro,What? 🗣️✌️`, `Wow,so real 😌✌️`, etc.) live before recording.
+
+<FollowUp>
+Would you like me to customize this further—such as **adding a Python/MoviePy script** that renders an actual `.mp4` video file directly over a video you already recorded, or **changing the plane style and flight path**?
+</FollowUp>
